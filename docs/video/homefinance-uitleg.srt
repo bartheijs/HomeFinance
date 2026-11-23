@@ -1,83 +1,79 @@
 1
-00:00:00,400 --> 00:00:01,304
-[HomeFinance] HomeFinance.
+00:00:00,600 --> 00:00:01,434
+HomeFinance.
 
 2
-00:00:01,304 --> 00:00:04,091
-Je gezinsbegroting, in één oogopslag.
+00:00:01,434 --> 00:00:04,909
+Controle op je inkomsten, uitgaven en spaardoelen.
 
 3
-00:00:04,991 --> 00:00:07,721
-[Dashboard] Zie meteen wat je deze maand nog kunt uitgeven.
+00:00:06,509 --> 00:00:11,047
+Importeer het bestand van je bank, en deel elke transactie in met één klik.
 
 4
-00:00:07,721 --> 00:00:09,928
-Tot op de cent, met de rekensom erbij.
+00:00:11,047 --> 00:00:14,012
+Met Voortaan zo indelen onthoudt de app je keuze.
 
 5
-00:00:10,828 --> 00:00:13,611
-[Aandacht] Aandacht zet klaar wat er nog moet gebeuren.
+00:00:15,612 --> 00:00:18,054
+Zet een etiket op uitgaven, zoals tanken.
 
 6
-00:00:13,611 --> 00:00:17,533
-Vaste lasten, extra uitgaven en je saldo: alles op één scherm.
+00:00:18,054 --> 00:00:20,853
+Met Krijg ik terug zie je wat er nog terugkomt.
 
 7
-00:00:18,433 --> 00:00:22,343
-[Importeren en nakijken] Importeer het bestand van je bank, en de app doet de voorstellen.
+00:00:22,453 --> 00:00:24,875
+Je vaste inkomsten en uitgaven per maand.
 
 8
-00:00:22,343 --> 00:00:24,147
-De zekere boek je in één keer.
+00:00:24,875 --> 00:00:28,539
+Je ziet meteen wat al binnen of betaald is, en wat te laat is.
 
 9
-00:00:24,147 --> 00:00:25,350
-Voortaan zo indelen?
+00:00:30,139 --> 00:00:33,662
+Verdeel je spaargeld in potjes, elk met een eigen bestemming.
 
 10
-00:00:25,350 --> 00:00:26,012
-Eén vinkje.
+00:00:33,662 --> 00:00:35,972
+Zo weet je precies waar je geld voor is.
 
 11
-00:00:26,912 --> 00:00:29,585
-[Potjes] Je spaargeld krijgt een bestemming, in potjes.
+00:00:37,572 --> 00:00:39,255
+Kies een bedrag en een datum.
 
 12
-00:00:29,585 --> 00:00:34,233
-Zie direct of je spaardoelen op koers liggen, en wat er straks in elk potje zit.
+00:00:39,255 --> 00:00:41,808
+De app rekent uit wat er per maand bij moet,
 
 13
-00:00:35,133 --> 00:00:39,803
-[Automatisch sparen] Automatisch sparen verdeelt je vaste overboeking elke maand over de potjes.
+00:00:41,808 --> 00:00:44,362
+en de vooruitblik laat zien waar je uitkomt.
 
 14
-00:00:39,803 --> 00:00:40,301
-Vanzelf.
+00:00:45,962 --> 00:00:50,315
+Een vaste overboeking per maand, automatisch verdeeld over je potjes.
 
 15
-00:00:41,201 --> 00:00:43,879
-[Te doen] Te doen onthoudt wat er nog overgeboekt moet worden.
+00:00:50,315 --> 00:00:52,082
+Zo groeit elk potje vanzelf.
 
 16
-00:00:44,779 --> 00:00:49,432
-[Tags] Met tags volg je uitgaven zoals tanken, en zie je precies wat je nog terugkrijgt.
+00:00:53,682 --> 00:00:57,202
+In één oogopslag zie je wat je deze maand nog kunt uitgeven,
 
 17
-00:00:50,332 --> 00:00:53,342
-[Maandgrid] Het maandgrid toont je hele jaar, post voor post.
+00:00:57,202 --> 00:00:58,493
+met de rekensom erbij.
 
 18
-00:00:53,342 --> 00:00:56,168
-Wat klopt, wat te laat is, en wat er nog komt.
+00:01:00,093 --> 00:01:02,440
+Te doen laat zien wat er nog moet gebeuren,
 
 19
-00:00:57,068 --> 00:01:00,981
-[Op de telefoon] En op de telefoon kijkt het hele gezin mee: wat er nog te besteden is,
+00:01:02,440 --> 00:01:05,444
+zoals iets overboeken of geld dat nog terug moet komen.
 
 20
-00:01:00,981 --> 00:01:03,385
-en wat er in de potjes van de kinderen zit.
-
-21
-00:01:04,285 --> 00:01:07,586
-[HomeFinance] HomeFinance: overzicht over je geld, op je eigen Mac.
+00:01:07,044 --> 00:01:10,345
+HomeFinance: overzicht over je geld, op je eigen Mac.

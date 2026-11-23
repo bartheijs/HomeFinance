@@ -1,73 +1,69 @@
 # Video HomeFinance: script
 
-Kort reclamefilmpje met de features van de app. Vertelstem: de premium neurale stem Pieter (`com.apple.ttsbundle.gryphon-neural_Pieter_nl-NL_premium`), normaal tempo, per scène aangeroepen met `swift docs/video/tools/spreek.swift Pieter "<tekst>" <uitvoer>.caf` (de `swift`-interpreter; `say` kent deze stem niet). Alle beelden zijn voorbeelddata (het verzonnen gezin Ouder 1, Ouder 2, Kind 1, Kind 2).
+Snelle uitleg van de features, per feature één korte scène met een kop in beeld en een uitsnede van het scherm. Alle beelden zijn voorbeelddata (het verzonnen gezin Ouder 1, Ouder 2, Kind 1, Kind 2).
 
-Totaal 179 woorden.
+- Lengte: 72 s, 171 woorden.
+- Stem: de premium neurale stem Pieter (`com.apple.ttsbundle.gryphon-neural_Pieter_nl-NL_premium`), normaal tempo. `say` kent deze stem niet (en valt dan stil terug op een andere stem); per scène aangeroepen met de `swift`-interpreter:
+  `swift docs/video/tools/spreek.swift Pieter "<tekst>" <uitvoer>.caf`
+- Beelden: de app met voorbeelddata (`--voorbeeld`), venster 1440×900 op een retina-scherm.
+- Opnieuw bouwen: zie de kop van `bouw-video.py`.
 
-Opnieuw bouwen: zie de kop van `bouw-video.py`.
+## Titel
 
-## HomeFinance
+*00:00 · 6 s · kaart `titel`*
 
-*Beeld: kaart `titel` · 5 s*
+HomeFinance. Controle op je inkomsten, uitgaven en spaardoelen.
 
-HomeFinance. Je gezinsbegroting, in één oogopslag.
+## Transacties
 
-## Dashboard
+*00:05 · 10 s · uitsnede van `live-nakijken.png` · kop: "Elke transactie in één klik"*
 
-*Beeld: scherm `dashboard.png` · 6 s*
-
-Zie meteen wat je deze maand nog kunt uitgeven. Tot op de cent, met de rekensom erbij.
-
-## Aandacht
-
-*Beeld: scherm `dashboard.png` · 8 s*
-
-Aandacht zet klaar wat er nog moet gebeuren. Vaste lasten, extra uitgaven en je saldo: alles op één scherm.
-
-## Importeren en nakijken
-
-*Beeld: scherm `review.png` · 9 s*
-
-Importeer het bestand van je bank, en de app doet de voorstellen. De zekere boek je in één keer. Voortaan zo indelen? Eén vinkje.
-
-## Potjes
-
-*Beeld: scherm `pots.png` · 9 s*
-
-Je spaargeld krijgt een bestemming, in potjes. Zie direct of je spaardoelen op koers liggen, en wat er straks in elk potje zit.
-
-## Automatisch sparen
-
-*Beeld: scherm `distributions.png` · 7 s*
-
-Automatisch sparen verdeelt je vaste overboeking elke maand over de potjes. Vanzelf.
-
-## Te doen
-
-*Beeld: scherm `settleUp.png` · 4 s*
-
-Te doen onthoudt wat er nog overgeboekt moet worden.
+Importeer het bestand van je bank, en deel elke transactie in met één klik. Met Voortaan zo indelen onthoudt de app je keuze.
 
 ## Tags
 
-*Beeld: scherm `tags.png` · 6 s*
+*00:15 · 7 s · uitsnede van `live-tags.png` · kop: "Een etiket op je uitgaven"*
 
-Met tags volg je uitgaven zoals tanken, en zie je precies wat je nog terugkrijgt.
+Zet een etiket op uitgaven, zoals tanken. Met Krijg ik terug zie je wat er nog terugkomt.
 
-## Maandgrid
+## Posten
 
-*Beeld: scherm `grid.png` · 7 s*
+*00:21 · 8 s · uitsnede van `live-grid.png` · kop: "Vaste lasten in de gaten"*
 
-Het maandgrid toont je hele jaar, post voor post. Wat klopt, wat te laat is, en wat er nog komt.
+Je vaste inkomsten en uitgaven per maand. Je ziet meteen wat al binnen of betaald is, en wat te laat is.
 
-## Op de telefoon
+## Potjes
 
-*Beeld: kaart `telefoon-kader` · 8 s*
+*00:29 · 8 s · uitsnede van `live-potjes.png` · kop: "Elk potje een eigen doel"*
 
-En op de telefoon kijkt het hele gezin mee: wat er nog te besteden is, en wat er in de potjes van de kinderen zit.
+Verdeel je spaargeld in potjes, elk met een eigen bestemming. Zo weet je precies waar je geld voor is.
 
-## HomeFinance
+## Spaardoelen
 
-*Beeld: kaart `eind` · 5 s*
+*00:36 · 9 s · uitsnede van `live-spaardoel.png` en `live-vooruitblik.png` · kop: "Sparen naar een datum"*
+
+Kies een bedrag en een datum. De app rekent uit wat er per maand bij moet, en de vooruitblik laat zien waar je uitkomt.
+
+## Automatisch sparen
+
+*00:45 · 8 s · uitsnede van `live-sparen.png` · kop: "Sparen gaat vanzelf"*
+
+Een vaste overboeking per maand, automatisch verdeeld over je potjes. Zo groeit elk potje vanzelf.
+
+## Dashboard
+
+*00:53 · 7 s · uitsnede van `live-dashboard.png` · kop: "Wat kun je nog uitgeven?"*
+
+In één oogopslag zie je wat je deze maand nog kunt uitgeven, met de rekensom erbij.
+
+## Te doen
+
+*00:59 · 7 s · uitsnede van `live-tedoen.png` · kop: "Niets vergeten"*
+
+Te doen laat zien wat er nog moet gebeuren, zoals iets overboeken of geld dat nog terug moet komen.
+
+## Eindkaart
+
+*01:06 · 5 s · kaart `eind`*
 
 HomeFinance: overzicht over je geld, op je eigen Mac.
