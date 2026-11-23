@@ -1,83 +1,83 @@
 1
-00:00:00,400 --> 00:00:01,307
+00:00:00,400 --> 00:00:01,383
 [HomeFinance] HomeFinance.
 
 2
-00:00:01,307 --> 00:00:04,104
+00:00:01,383 --> 00:00:04,413
 Je gezinsbegroting, in één oogopslag.
 
 3
-00:00:05,004 --> 00:00:07,778
+00:00:05,313 --> 00:00:08,598
 [Dashboard] Zie meteen wat je deze maand nog kunt uitgeven.
 
 4
-00:00:07,778 --> 00:00:10,021
+00:00:08,598 --> 00:00:11,253
 Tot op de cent, met de rekensom erbij.
 
 5
-00:00:10,921 --> 00:00:13,645
+00:00:12,153 --> 00:00:15,192
 [Aandacht] Aandacht zet klaar wat er nog moet gebeuren.
 
 6
-00:00:13,645 --> 00:00:17,483
+00:00:15,192 --> 00:00:19,474
 Vaste lasten, extra uitgaven en je saldo: alles op één scherm.
 
 7
-00:00:18,383 --> 00:00:22,157
+00:00:20,374 --> 00:00:24,756
 [Importeren en nakijken] Importeer het bestand van je bank, en de app doet de voorstellen.
 
 8
-00:00:22,157 --> 00:00:23,899
+00:00:24,756 --> 00:00:26,779
 De zekere boek je in één keer.
 
 9
-00:00:23,899 --> 00:00:25,061
+00:00:26,779 --> 00:00:28,127
 Voortaan zo indelen?
 
 10
-00:00:25,061 --> 00:00:25,700
+00:00:28,127 --> 00:00:28,869
 Eén vinkje.
 
 11
-00:00:26,600 --> 00:00:29,211
+00:00:29,769 --> 00:00:32,733
 [Potjes] Je spaargeld krijgt een bestemming, in potjes.
 
 12
-00:00:29,211 --> 00:00:33,754
+00:00:32,733 --> 00:00:37,889
 Zie direct of je spaardoelen op koers liggen, en wat er straks in elk potje zit.
 
 13
-00:00:34,654 --> 00:00:39,219
+00:00:38,789 --> 00:00:43,755
 [Automatisch sparen] Automatisch sparen verdeelt je vaste overboeking elke maand over de potjes.
 
 14
-00:00:39,219 --> 00:00:39,706
+00:00:43,755 --> 00:00:44,285
 Vanzelf.
 
 15
-00:00:40,606 --> 00:00:43,146
+00:00:45,185 --> 00:00:48,389
 [Te doen] Te doen onthoudt wat er nog overgeboekt moet worden.
 
 16
-00:00:44,046 --> 00:00:48,611
+00:00:49,289 --> 00:00:54,866
 [Tags] Met tags volg je uitgaven zoals tanken, en zie je precies wat je nog terugkrijgt.
 
 17
-00:00:49,511 --> 00:00:52,391
+00:00:55,766 --> 00:00:59,333
 [Maandgrid] Het maandgrid toont je hele jaar, post voor post.
 
 18
-00:00:52,391 --> 00:00:55,095
+00:00:59,333 --> 00:01:02,681
 Wat klopt, wat te laat is, en wat er nog komt.
 
 19
-00:00:55,995 --> 00:00:59,794
+00:01:03,581 --> 00:01:08,233
 [Op de telefoon] En op de telefoon kijkt het hele gezin mee: wat er nog te besteden is,
 
 20
-00:00:59,794 --> 00:01:02,128
+00:01:08,233 --> 00:01:11,090
 en wat er in de potjes van de kinderen zit.
 
 21
-00:01:03,028 --> 00:01:06,557
+00:01:11,990 --> 00:01:16,119
 [HomeFinance] HomeFinance: overzicht over je geld, op je eigen Mac.

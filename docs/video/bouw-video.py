@@ -5,7 +5,7 @@ Gebruik (vanuit de repo):
     swift run HomeFinance --snapshot <shots>          # schermen + telefoon.html met voorbeelddata
     python3 docs/video/bouw-video.py <shots> <werkmap>
 
-Nodig: macOS `say` met de stem Xander, ffmpeg en Google Chrome (headless, voor kaarten en ondertitels).
+Nodig: macOS `say` met de premium neurale stem Pieter (in `say` heet hij "Voice 1"), ffmpeg en Google Chrome (headless, voor kaarten en ondertitels).
 Schrijft docs/video/homefinance-uitleg.mp4, .srt en script.md.
 """
 import html, json, re, subprocess, sys
@@ -19,8 +19,11 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H, FPS, XF = 1920, 1200, 30, 0.5     # uitvoer, beelden per seconde, duur overgang
 PAD_IN, PAD_OUT = 0.4, 1.0              # stilte voor en na de stem per scène
 
-# Uitspraak: alleen voor de stem, niet in de ondertitels.
-SPEAK = [("HomeFinance", "Hoom-fainens"), ("tags", "teks"), ("Mac", "Mek")]
+# Stem: Pieter (premium, neuraal), in `say` aan te spreken als "Voice 1". Geen -r: hij spreekt van zichzelf rustig.
+VOICE, RATE = "Voice 1", None
+# Uitspraak: alleen voor de stem, niet in de ondertitels. Voor Pieter (nog) geen aanpassingen;
+# voor Xander was dit [("HomeFinance", "Hoom-fainens"), ("tags", "teks"), ("Mac", "Mek")].
+SPEAK = []
 
 # (scènetitel, beeld, zoom van, zoom tot, focus x, focus y, tekst)
 SCENES = [
@@ -121,7 +124,7 @@ def main():
         for a, b in SPEAK:
             spoken = spoken.replace(a, b)
         aiff, wav = WORK / f"s{i:02}.aiff", WORK / f"s{i:02}.wav"
-        run("say", "-v", "Xander", "-r", "175", "-o", str(aiff), spoken)
+        run("say", "-v", VOICE, *(["-r", str(RATE)] if RATE else []), "-o", str(aiff), spoken)
         run("ffmpeg", "-y", "-v", "error", "-i", str(aiff), "-af",
             f"adelay={int(PAD_IN * 1000)}:all=1,apad=pad_dur={PAD_OUT},aresample=48000", "-ac", "2", str(wav))
         voice = duration(aiff)
@@ -175,7 +178,7 @@ def main():
         "\n".join(f"{n}\n{srt_time(a)} --> {srt_time(b)}\n{l}\n" for n, (a, b, l) in enumerate(srt, 1)),
         encoding="utf-8")
     md = ["# Video HomeFinance: script", "",
-          "Kort reclamefilmpje met de features van de app. Vertelstem Xander (`say -r 175`). Alle beelden zijn voorbeelddata (het verzonnen gezin Ouder 1, Ouder 2, Kind 1, Kind 2).",
+          "Kort reclamefilmpje met de features van de app. Vertelstem: de premium neurale stem Pieter (`say -v \"Voice 1\"`, normaal tempo). Alle beelden zijn voorbeelddata (het verzonnen gezin Ouder 1, Ouder 2, Kind 1, Kind 2).",
           "", "Opnieuw bouwen: zie de kop van `bouw-video.py`.", ""]
     words = 0
     for title, image, text, dur in script:
