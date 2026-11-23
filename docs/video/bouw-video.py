@@ -17,51 +17,38 @@ HERE = Path(__file__).resolve().parent
 CARDS = HERE / "kaarten"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H, FPS, XF = 1920, 1200, 30, 0.5     # uitvoer, beelden per seconde, duur overgang
-PAD_IN, PAD_OUT = 0.5, 0.7              # stilte voor en na de stem per scène
+PAD_IN, PAD_OUT = 0.4, 1.0              # stilte voor en na de stem per scène
 
 # Uitspraak: alleen voor de stem, niet in de ondertitels.
-SPEAK = [("HomeFinance", "Hoom-fainens"), ("Excels", "Eksels"), ("Excel", "Eksel"), ("tags", "teks"),
-         ("AI-agents", "A.I.-eedzjents"), ("agent", "eedzjent"), ("Mac-app", "Mek-ep")]
+SPEAK = [("HomeFinance", "Hoom-fainens"), ("tags", "teks"), ("Mac", "Mek")]
 
 # (scènetitel, beeld, zoom van, zoom tot, focus x, focus y, tekst)
 SCENES = [
     ("HomeFinance", "kaart:titel", 1.00, 1.04, .3, .5,
-     "HomeFinance: je gezinsbegroting, zonder Excel."),
-    ("1 · Het probleem", "kaart:probleem", 1.00, 1.05, .3, .4,
-     "Bij ons stonden de begroting en de spaarpotjes in twee aparte Excels. Elke maand betekende dat: "
-     "afschriften downloaden, bedragen overtikken en uitzoeken waar het geld gebleven was."),
-    ("2 · Wat is het?", "grid.png", 1.00, 1.12, .2, .2,
-     "Daarom is er HomeFinance: een eigen Mac-app. Alles blijft op je eigen computer, zonder account en "
-     "zonder cloud. Je downloadt het bestand van je bank en importeert het. De rest doet de app."),
-    ("3 · Dashboard", "dashboard.png", 1.05, 1.30, .25, .35,
-     "Het dashboard begint met één getal: nog te besteden deze maand. Daaronder staat de rekensom: het "
-     "saldo, min wat er minimaal op de rekening moet blijven, plus wat nog terugkomt en wat er nog "
-     "binnenkomt. Rechts staat Aandacht, met wat je nog moet doen. En onderaan de kaartjes voor "
-     "periodieke en incidentele transacties en het saldo."),
-    ("4 · Importeren en nakijken", "review.png", 1.00, 1.25, .85, .5,
-     "Na het importeren stelt de app per boeking een post of potje voor. De zekere boek je in één keer. "
-     "Vink je Voortaan zo indelen aan, dan onthoudt de app dat. Regels komen er alleen met jouw "
-     "toestemming."),
-    ("5 · Potjes", "pots.png", 1.00, 1.20, .3, .1,
-     "Het spaargeld is verdeeld over potjes, zoals vakantie of onderhoud huis. Spaardoelen laten zien of "
-     "je op koers ligt, en de vooruitblik rekent uit wat er straks in een potje zit."),
-    ("5 · Automatisch sparen", "distributions.png", 1.00, 1.15, .5, .2,
-     "Automatisch sparen verdeelt de vaste overboeking elke maand over de potjes. Wordt iets duurder, dan "
-     "rekent het hulpje Nieuw jaarbedrag uit wat je per maand opzij zet."),
-    ("6 · Te doen", "settleUp.png", 1.10, 1.30, .2, .1,
-     "Te doen laat zien wat er nog overgeboekt moet worden tussen de spaar- en de betaalrekening."),
-    ("6 · Tags", "tags.png", 1.05, 1.30, .25, .1,
-     "Met tags volg je uitgaven over posten heen, bijvoorbeeld tanken. Staat Krijg ik terug aan, dan houdt "
-     "de app bij wat je nog terugkrijgt, bijvoorbeeld via een declaratie."),
-    ("7 · Op de telefoon", "telefoon-frame.png", 1.00, 1.10, .35, .4,
-     "Voor het hele gezin is er een pagina op de telefoon: wat er nog te besteden is, de potjes van de "
-     "kinderen en de buffer. Alleen lezen, zonder account."),
-    ("8 · Hoe is hij gebouwd?", "kaart:gebouwd", 1.00, 1.05, .3, .5,
-     "De app is niet door een ontwikkelteam geschreven, maar gebouwd met AI-agents. In kleine rondes, elk "
-     "met een eigen opdracht en een vangnet van automatische tests. Elke versie is eerst getest op een "
-     "kopie van de administratie."),
-    ("Iets voor jou?", "kaart:eind", 1.00, 1.04, .3, .5,
-     "Iets voor jou? Met het bouwpakket kan een agent hem bouwen voor jouw platform en jouw bank."),
+     "HomeFinance. Je gezinsbegroting, in één oogopslag."),
+    ("Dashboard", "dashboard.png", 1.10, 1.35, .2, .3,
+     "Zie meteen wat je deze maand nog kunt uitgeven. Tot op de cent, met de rekensom erbij."),
+    ("Aandacht", "dashboard.png", 1.20, 1.30, .95, .3,
+     "Aandacht zet klaar wat er nog moet gebeuren. Vaste lasten, extra uitgaven en je saldo: alles op één scherm."),
+    ("Importeren en nakijken", "review.png", 1.00, 1.20, .85, .45,
+     "Importeer het bestand van je bank, en de app doet de voorstellen. De zekere boek je in één keer. "
+     "Voortaan zo indelen? Eén vinkje."),
+    ("Potjes", "pots.png", 1.00, 1.20, .3, .1,
+     "Je spaargeld krijgt een bestemming, in potjes. Zie direct of je spaardoelen op koers liggen, en wat er "
+     "straks in elk potje zit."),
+    ("Automatisch sparen", "distributions.png", 1.00, 1.15, .5, .2,
+     "Automatisch sparen verdeelt je vaste overboeking elke maand over de potjes. Vanzelf."),
+    ("Te doen", "settleUp.png", 1.10, 1.30, .2, .1,
+     "Te doen onthoudt wat er nog overgeboekt moet worden."),
+    ("Tags", "tags.png", 1.05, 1.30, .25, .1,
+     "Met tags volg je uitgaven zoals tanken, en zie je precies wat je nog terugkrijgt."),
+    ("Maandgrid", "grid.png", 1.00, 1.12, .2, .2,
+     "Het maandgrid toont je hele jaar, post voor post. Wat klopt, wat te laat is, en wat er nog komt."),
+    ("Op de telefoon", "kaart:telefoon-kader", 1.00, 1.08, .35, .4,
+     "En op de telefoon kijkt het hele gezin mee: wat er nog te besteden is, en wat er in de potjes van de "
+     "kinderen zit."),
+    ("HomeFinance", "kaart:eind", 1.00, 1.04, .3, .5,
+     "HomeFinance: overzicht over je geld, op je eigen Mac."),
 ]
 
 
@@ -122,8 +109,11 @@ def main():
     for i, (title, image, z0, z1, fx, fy, text) in enumerate(SCENES):
         # Beeld
         if image.startswith("kaart:"):
+            # Kaarten worden in de werkmap gerenderd, naast de stijl en de telefoonpagina met voorbeelddata.
+            for f in [*CARDS.iterdir(), SHOTS / "telefoon.html"]:
+                (WORK / f.name).write_bytes(f.read_bytes())
             img = WORK / f"{image[6:]}.png"
-            chrome_png(CARDS / f"{image[6:]}.html", img)
+            chrome_png(WORK / f"{image[6:]}.html", img)
         else:
             img = SHOTS / image
         # Stem
@@ -184,9 +174,8 @@ def main():
     (HERE / "homefinance-uitleg.srt").write_text(
         "\n".join(f"{n}\n{srt_time(a)} --> {srt_time(b)}\n{l}\n" for n, (a, b, l) in enumerate(srt, 1)),
         encoding="utf-8")
-    md = ["# Uitlegvideo HomeFinance: script", "",
-          "Voor collega's die willen weten of zo'n app iets voor hen is. Ongeveer twee minuten, vertelstem Xander "
-          "(`say -r 175`). Alle beelden zijn voorbeelddata (het verzonnen gezin Ouder 1, Ouder 2, Kind 1, Kind 2).",
+    md = ["# Video HomeFinance: script", "",
+          "Kort reclamefilmpje met de features van de app. Vertelstem Xander (`say -r 175`). Alle beelden zijn voorbeelddata (het verzonnen gezin Ouder 1, Ouder 2, Kind 1, Kind 2).",
           "", "Opnieuw bouwen: zie de kop van `bouw-video.py`.", ""]
     words = 0
     for title, image, text, dur in script:

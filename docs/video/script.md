@@ -1,8 +1,8 @@
-# Uitlegvideo HomeFinance: script
+# Video HomeFinance: script
 
-Voor collega's die willen weten of zo'n app iets voor hen is. Ongeveer twee minuten, vertelstem Xander (`say -r 175`). Alle beelden zijn voorbeelddata (het verzonnen gezin Ouder 1, Ouder 2, Kind 1, Kind 2).
+Kort reclamefilmpje met de features van de app. Vertelstem Xander (`say -r 175`). Alle beelden zijn voorbeelddata (het verzonnen gezin Ouder 1, Ouder 2, Kind 1, Kind 2).
 
-Totaal 344 woorden.
+Totaal 179 woorden.
 
 Opnieuw bouwen: zie de kop van `bouw-video.py`.
 
@@ -10,70 +10,64 @@ Opnieuw bouwen: zie de kop van `bouw-video.py`.
 
 *Beeld: kaart `titel` · 5 s*
 
-HomeFinance: je gezinsbegroting, zonder Excel.
+HomeFinance. Je gezinsbegroting, in één oogopslag.
 
-## 1 · Het probleem
+## Dashboard
 
-*Beeld: kaart `probleem` · 11 s*
+*Beeld: scherm `dashboard.png` · 6 s*
 
-Bij ons stonden de begroting en de spaarpotjes in twee aparte Excels. Elke maand betekende dat: afschriften downloaden, bedragen overtikken en uitzoeken waar het geld gebleven was.
+Zie meteen wat je deze maand nog kunt uitgeven. Tot op de cent, met de rekensom erbij.
 
-## 2 · Wat is het?
+## Aandacht
 
-*Beeld: scherm `grid.png` · 12 s*
+*Beeld: scherm `dashboard.png` · 8 s*
 
-Daarom is er HomeFinance: een eigen Mac-app. Alles blijft op je eigen computer, zonder account en zonder cloud. Je downloadt het bestand van je bank en importeert het. De rest doet de app.
+Aandacht zet klaar wat er nog moet gebeuren. Vaste lasten, extra uitgaven en je saldo: alles op één scherm.
 
-## 3 · Dashboard
+## Importeren en nakijken
 
-*Beeld: scherm `dashboard.png` · 19 s*
+*Beeld: scherm `review.png` · 9 s*
 
-Het dashboard begint met één getal: nog te besteden deze maand. Daaronder staat de rekensom: het saldo, min wat er minimaal op de rekening moet blijven, plus wat nog terugkomt en wat er nog binnenkomt. Rechts staat Aandacht, met wat je nog moet doen. En onderaan de kaartjes voor periodieke en incidentele transacties en het saldo.
+Importeer het bestand van je bank, en de app doet de voorstellen. De zekere boek je in één keer. Voortaan zo indelen? Eén vinkje.
 
-## 4 · Importeren en nakijken
+## Potjes
 
-*Beeld: scherm `review.png` · 12 s*
+*Beeld: scherm `pots.png` · 9 s*
 
-Na het importeren stelt de app per boeking een post of potje voor. De zekere boek je in één keer. Vink je Voortaan zo indelen aan, dan onthoudt de app dat. Regels komen er alleen met jouw toestemming.
+Je spaargeld krijgt een bestemming, in potjes. Zie direct of je spaardoelen op koers liggen, en wat er straks in elk potje zit.
 
-## 5 · Potjes
+## Automatisch sparen
 
-*Beeld: scherm `pots.png` · 11 s*
+*Beeld: scherm `distributions.png` · 6 s*
 
-Het spaargeld is verdeeld over potjes, zoals vakantie of onderhoud huis. Spaardoelen laten zien of je op koers ligt, en de vooruitblik rekent uit wat er straks in een potje zit.
+Automatisch sparen verdeelt je vaste overboeking elke maand over de potjes. Vanzelf.
 
-## 5 · Automatisch sparen
+## Te doen
 
-*Beeld: scherm `distributions.png` · 10 s*
+*Beeld: scherm `settleUp.png` · 4 s*
 
-Automatisch sparen verdeelt de vaste overboeking elke maand over de potjes. Wordt iets duurder, dan rekent het hulpje Nieuw jaarbedrag uit wat je per maand opzij zet.
+Te doen onthoudt wat er nog overgeboekt moet worden.
 
-## 6 · Te doen
+## Tags
 
-*Beeld: scherm `settleUp.png` · 5 s*
+*Beeld: scherm `tags.png` · 6 s*
 
-Te doen laat zien wat er nog overgeboekt moet worden tussen de spaar- en de betaalrekening.
+Met tags volg je uitgaven zoals tanken, en zie je precies wat je nog terugkrijgt.
 
-## 6 · Tags
+## Maandgrid
 
-*Beeld: scherm `tags.png` · 11 s*
+*Beeld: scherm `grid.png` · 7 s*
 
-Met tags volg je uitgaven over posten heen, bijvoorbeeld tanken. Staat Krijg ik terug aan, dan houdt de app bij wat je nog terugkrijgt, bijvoorbeeld via een declaratie.
+Het maandgrid toont je hele jaar, post voor post. Wat klopt, wat te laat is, en wat er nog komt.
 
-## 7 · Op de telefoon
+## Op de telefoon
 
-*Beeld: scherm `telefoon-frame.png` · 9 s*
+*Beeld: kaart `telefoon-kader` · 8 s*
 
-Voor het hele gezin is er een pagina op de telefoon: wat er nog te besteden is, de potjes van de kinderen en de buffer. Alleen lezen, zonder account.
+En op de telefoon kijkt het hele gezin mee: wat er nog te besteden is, en wat er in de potjes van de kinderen zit.
 
-## 8 · Hoe is hij gebouwd?
+## HomeFinance
 
-*Beeld: kaart `gebouwd` · 14 s*
+*Beeld: kaart `eind` · 5 s*
 
-De app is niet door een ontwikkelteam geschreven, maar gebouwd met AI-agents. In kleine rondes, elk met een eigen opdracht en een vangnet van automatische tests. Elke versie is eerst getest op een kopie van de administratie.
-
-## Iets voor jou?
-
-*Beeld: kaart `eind` · 6 s*
-
-Iets voor jou? Met het bouwpakket kan een agent hem bouwen voor jouw platform en jouw bank.
+HomeFinance: overzicht over je geld, op je eigen Mac.
