@@ -196,12 +196,12 @@ Daarna, na de keuzes van de gebruiker (1: elke maand een deel; 2: Rapporten tijd
 | Commit | Wat de gebruiker ziet |
 |---|---|
 | `44b2f9d` | Rapporten staat niet meer in de zijbalk (Inzicht heeft alleen Maandgrid). Het scherm bestaat nog. |
-| `f8738a5` | **Rekenregel:** een inkomst per kwartaal of jaar telt tussen twee uitbetalingen elke maand een deel mee in "nog te besteden deze maand": in maand k van g k/g van het bedrag (cumulatief, want nog te besteden gaat uit van het saldo). In de rekensom: "Kinderbijslag (1 van 3 delen, komt in jan)". Alleen inkomsten; besteedbaar nu blijft gelijk. |
+| `f8738a5` | **Rekenregel:** een inkomst per kwartaal of jaar telt tussen twee uitbetalingen elke maand een deel mee in "nog te besteden deze maand": in maand k van g k/g van het bedrag (cumulatief, want nog te besteden gaat uit van het saldo). In de rekensom: "Kinderbijslag (1 van 3 delen, komt in jan)". Alleen inkomsten; besteedbaar nu blijft gelijk. **Teruggedraaid op 29-11-2026 (keuze A, zie onderaan).** |
 | `52593b2` | **Migratie v11.** Potjes › vooruitblik: schakelaar "Reken met eerdere uitgaven" (gemiddelde van de afgelopen 12 hele maanden, korter bij een jong potje). Eenmalige uitgaven markeer je met rechtsklik bij Mutaties; uitgekomen verwachtingen (bv. het treinabonnement) tellen niet dubbel. Aandacht: "Potje … komt binnen een jaar onder nul". |
 
-**Let op voor de testronde op een kopie:** `nogTeBestedenDezeMaand` verandert bewust door `f8738a5` (met de
-voorbeelddata op 21-11-2026: 14765.97 → 14952.63, één derde van de kinderbijslag). Beoordeel het verschil en maak
-daarna een nieuwe basis. Alle andere kerncijfers bleven gelijk.
+**Let op voor de testronde op een kopie:** `nogTeBestedenDezeMaand` veranderde bewust door `f8738a5` (met de
+voorbeelddata op 21-11-2026: 14765.97 → 14952.63, één derde van de kinderbijslag). Op 29-11-2026 is die verdeling
+teruggedraaid (keuze A, zie onderaan); daar staat de nieuwe verandering.
 
 Afwijkend bedrag op een post (vraag van de gebruiker): het gedrag klopt al (voldaan, niet te laat, werkelijk bedrag
 zichtbaar; plan ongewijzigd).
@@ -732,7 +732,7 @@ Drie kleine afwijkingen tussen app en spec, gevonden bij het bijwerken van de sp
    Rapporten; weghalen of hernoemen, net als op het Dashboard.
 3. **Trendgrafiek** rekent zonder "Komt nog terug"; gelijk trekken met het hoofdgetal.
 
-## Wens: kwartaal- en jaarinkomsten tellen in de maand van ontvangst (29 november 2026, keuze A)
+## Wens: kwartaal- en jaarinkomsten tellen in de maand van ontvangst (29 november 2026, keuze A; gebouwd)
 
 Nu telt een kwartaalinkomst (bijv. kinderbijslag) elke maand voor een derde mee, ook vóórdat hij binnen is. De
 gebruiker koos **A: tellen als het binnenkomt** ("het is de stand van dat moment; dan vertelt het echt wat je uit te
@@ -745,10 +745,26 @@ geven hebt; dat het later nog binnenkomt, bedenk ik zelf"):
   gebruiken: dan melden.
 - Tests; kerncijfers veranderen (bedoeld), nieuwe basis na controle met de gebruiker.
 
+**Gebouwd (29 november 2026, nog niet getest door de gebruiker).** De verdeling uit `f8738a5` (`incomeShares`,
+`ExpectedShare`, de tekst "(1 van 3 delen, komt in jan)") is uit HFInsight gehaald. Een kwartaal- of jaarpost staat
+nu alleen in "nog verwacht deze maand" in een maand waarin hij verwacht wordt, met het volle bedrag. Uitgaven per
+kwartaal of jaar werden nooit verdeeld en zijn ongewijzigd. Vaste posten (status per maand) deed al niets met
+delen; daar verandert niets. Tests: `QuarterlyIncomeTests` (kwartaalinkomst in een maand met en zonder
+verwachting, jaarinkomst, effect op nog te besteden, rekensom telt op, uitgaven ongewijzigd). Spec, bouwpakket en
+`docs/api/HFInsight.md` bijgewerkt. De maandbalans bij wat-als rekent kwartaal- en jaarposten nog steeds naar rato
+per maand; dat is een planningsgetal, geen "nog te besteden", en is niet aangepast.
+
+**Testronde op de voorbeelddata (peildag 29-11-2026):** alleen `nogTeBestedenDezeMaand` verandert, 14843.26 →
+14656.60 (− € 186,66: het derde deel van de kinderbijslag van € 560 telt in november niet meer; die komt in januari).
+Alle andere kerncijfers gelijk. **Op een kopie van de echte gegevens** zal `nogTeBestedenDezeMaand` om dezelfde reden
+lager uitkomen (in november en december: een of twee derde van de kinderbijslag minder); beoordeel het verschil en
+maak daarna een nieuwe basis.
+
 ## Besluit 29 november 2026: een boeking telt in de maand waarin ze valt
 
 "Nog te besteden" moet vertellen wat er in die maand écht te besteden is. Daarom: **een boeking telt voor de
 begroting in de maand van haar datum.** "Hoort bij maand" is alleen voor uitzonderingen. Ook als de Excel van de
 gebruiker een betaling eind van de maand in de kolom van de volgende maand zette (bijv. de hypotheek rond de 28e),
 volgt de app de datum. Geen instelling "hoort bij de volgende maand". Sluit aan bij keuze A voor kwartaalinkomsten
-(tellen in de maand van ontvangst). In de spec opnemen bij de volgende spec-ronde.
+(tellen in de maand van ontvangst). Opgenomen in de spec (29 november 2026). In de code was dit al zo: een boeking
+zonder "Hoort bij maand" telt in de maand van haar datum.

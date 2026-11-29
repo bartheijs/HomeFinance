@@ -1,7 +1,7 @@
 # HomeFinance voor macOS — ontwerp v1
 
-*13 november 2026, bijgewerkt op 23 november 2026 (stand van `main` na de UX-ronde, de kwartaalinkomsten en de
-vooruitblik met eerdere uitgaven). Bron: `bron/Family_Budget_App_Specification.md` (geanonimiseerd) en het
+*13 november 2026, bijgewerkt op 29 november 2026 (stand van `main` na de UX-ronde, de vooruitblik met eerdere
+uitgaven en keuze A: kwartaal- en jaarinkomsten tellen in de maand van ontvangst). Bron: `bron/Family_Budget_App_Specification.md` (geanonimiseerd) en het
 technische vooronderzoek. Wat per ronde gebouwd is en wat nog openstaat: `docs/voortgang.md`.*
 
 ## Doel
@@ -222,17 +222,18 @@ toont het als rekensom (`SpendableBreakdown`); de regels tellen exact op tot het
 1. het plan van elke post die deze maand verwacht wordt, waarop in deze begrotingsmaand t/m vandaag nog geen
    boeking op een betaalrekening staat en die niet is afgevinkt. RESERVERINGEN telt mee (met de som van de
    RES-regels), de RES-regels zelf niet. Uitgeklapt per post, met "te laat" als de verwachte dag voorbij is;
-2. de **delen van kwartaal- en jaarinkomsten** (sinds 22 november, `f8738a5`): een inkomst (IN) met frequentie
-   kwartaal of jaar telt in een maand tussen twee uitbetalingen voor een deel mee. In maand *k* na de vorige
-   uitbetaling, met *g* maanden tussen twee uitbetalingen, telt *k/g* van het bedrag (naar beneden afgerond op
-   centen). Het deel is cumulatief, omdat nog te besteden uitgaat van het saldo: het geld van de vorige
-   uitbetaling is dan al deels uitgegeven. Voorbeeld: kinderbijslag in jan, apr, jul en okt; in november telt
-   1/3, in december 2/3, in januari het hele bedrag (als gewone verwachte post). In de rekensom: "Kinderbijslag
-   (1 van 3 delen, komt in jan)". Alleen inkomsten; alleen in een maand waarin de post niet verwacht wordt en
-   waarin er niets op geboekt is. Vrij te besteden verandert niet;
-3. het netto bedrag van alle **open regels van Nog overboeken** (gemarkeerde boekingen die nog niet in een
+2. het netto bedrag van alle **open regels van Nog overboeken** (gemarkeerde boekingen die nog niet in een
    afgevinkte overboeking met spaar zitten), met teken vanuit de betaalrekening, als regel "Nog over te boeken
    met spaar".
+
+**Kwartaal- en jaarposten** (keuze A, 29 november 2026): een post per kwartaal of per jaar telt in nog verwacht
+en nog te besteden **alleen in de maand waarin hij verwacht wordt** (de gekozen maanden van de post), met het
+volle bedrag per keer; in de andere maanden telt hij niet. Geen verdeling over maanden en geen doorschuiven. Dat
+geldt voor inkomsten (bijv. kinderbijslag in jan, apr, jul en okt: alleen in die maanden, met het hele bedrag,
+zolang het er niet is) en, zoals altijd al, voor uitgaven. Nog te besteden is de stand van het moment: wat er in
+een maand echt binnenkomt of afgaat, telt in die maand; dat er later nog iets binnenkomt, houdt de gebruiker zelf
+in het hoofd. (Van 22 tot 29 november telde een kwartaal- of jaarinkomst in de tussenliggende maanden voor een
+deel mee, "1 van 3 delen"; dat is teruggedraaid.)
 
 Zolang er banktransacties op een betaalrekening wachten, waarschuwt het Dashboard dat het getal die nog niet
 meetelt (knop Boeken).
@@ -333,8 +334,11 @@ meetelt (knop Boeken).
   het positief is). Op de telefoon staat het als "Komt nog terug: <tag>".
 
 ### Begrotingsmaand en afvinken
-- Een boeking telt voor de begroting in de maand van zijn `period` ("Hoort bij maand"), of anders in de maand van
-  zijn datum. De periode mag hoogstens twee maanden van de datum afliggen. Het saldo van de rekening volgt altijd
+- **Een boeking telt in de maand waarin ze valt** (besluit 29 november 2026): voor de begroting telt een boeking
+  in de maand van haar datum, zodat nog te besteden vertelt wat er in die maand echt te besteden is. "Hoort bij
+  maand" (`period`) is alleen voor uitzonderingen; ook een betaling eind van de maand (bijv. rond de 28e) die in
+  een oude spreadsheet bij de volgende maand stond, volgt de datum. Er is geen instelling "hoort bij de volgende
+  maand". Met een `period` telt de boeking in die maand. De periode mag hoogstens twee maanden van de datum afliggen. Het saldo van de rekening volgt altijd
   de datum.
 - Een vaste post kan voor een maand met de hand worden afgevinkt. Zonder boeking is de status dan `afgevinkt`:
   hij telt als voldaan, niet als open of te laat, en niet in "nog verwacht deze maand".

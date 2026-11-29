@@ -674,28 +674,22 @@ optellen tot het hoofdgetal:
 
 Dus: **nog te besteden = vrij te besteden + nog verwacht deze maand.**
 
-**Nog verwacht deze maand** is alleen gevuld in het lopende jaar en is de som van drie delen:
+**Nog verwacht deze maand** is alleen gevuld in het lopende jaar en is de som van twee delen:
 
 1. **Posten die deze maand nog komen.** Het plan van elke post die deze maand verwacht wordt, met plan ≠ 0, waarop
    in deze begrotingsmaand t/m vandaag **nog geen boeking op een betaalrekening** staat en die **niet is
    afgevinkt**. RESERVERINGEN telt mee met de som van de RES-regels; RES-regels zelf niet. Per post met "te laat"
    als `expectedDay` gezet is en vandaag > `expectedDay`. Eén boeking op de post, ook een afwijkend bedrag, en de
    post telt niet meer mee.
-2. **Delen van kwartaal- en jaarinkomsten.** Een post met richting IN, frequentie kwartaal of jaar, plan > 0, die
-   deze maand **niet** verwacht wordt en waarop deze maand niets geboekt is, telt voor een deel mee:
-   - neem de maanden van de post gesorteerd; *vorige* = de laatste verwachte maand vóór deze maand (anders de
-     laatste maand van de lijst − 12); *volgende* = de eerste verwachte maand ná deze maand (anders de eerste
-     maand + 12);
-   - *g* = volgende − vorige, *k* = deze maand − vorige;
-   - alleen als g > 1 en 0 < k < g: deel = plan × k ÷ g, **naar beneden afgerond op centen** (gehele deling).
-   - In de rekensom: "<post> (k van g delen, komt in <maand>)".
-   - Het deel is cumulatief, omdat nog te besteden uitgaat van het saldo: het geld van de vorige uitbetaling is
-     dan al deels uitgegeven. In de maand van uitbetaling telt het hele bedrag (als gewone verwachte post, deel 1)
-     zolang het er niet is. Uitgaven worden niet verdeeld. Vrij te besteden verandert niet.
-3. **Open regels van Nog overboeken**: het netto bedrag van alle gemarkeerde boekingen (`reimburse`) op
+2. **Open regels van Nog overboeken**: het netto bedrag van alle gemarkeerde boekingen (`reimburse`) op
    betaalrekeningen die nog niet in een **afgevinkte** overboeking met spaar zitten, met teken vanuit de
    betaalrekening: uitgaven uit een potje geven +, bijschrijvingen naar een potje geven −. In de rekensom als
    regel "Nog over te boeken met spaar".
+
+**Kwartaal- en jaarposten** tellen alleen in een maand waarin ze verwacht worden (de maanden van de post), met het
+volle plan per keer; in de andere maanden tellen ze niet. Geen verdeling over maanden, geen doorschuiven. Dat geldt
+voor inkomsten en uitgaven. Nog te besteden is de stand van het moment: wat er in een maand echt binnenkomt of
+afgaat, telt in die maand. Een boeking telt in de maand van haar datum, tenzij "Hoort bij maand" anders zegt.
 
 Zolang er banktransacties op een betaalrekening wachten (status `nieuw`), toont het Dashboard bij het getal een
 waarschuwing dat die nog niet meetellen, met een knop Boeken. Bestaat het jaar nog niet: een kaart "Er is nog geen
@@ -708,13 +702,13 @@ begroting voor <jaar>." in plaats van het getal.
 | Huidig saldo betaalrekening | € 1.850,00 |
 | − Minimaal op de rekening aan het eind van de maand | − € 500,00 |
 | + Komt nog terug (Tanken, 60,00 open, tel mee aan) | + € 60,00 |
-| + Nog verwacht deze maand | + € 2.215,00 |
-| **= Nog te besteden deze maand** | **€ 3.625,00** |
+| + Nog verwacht deze maand | + € 2.015,00 |
+| **= Nog te besteden deze maand** | **€ 3.425,00** |
 
 Waarbij "Nog verwacht" uitgeklapt is: Salaris + € 3.000,00 (dag 25, nog niet binnen) · Energie − € 150,00 (dag 5:
 te laat) · Verzekering − € 480,00 (jaarpost in maart) · RESERVERINGEN − € 400,00 (som van de RES-regels) ·
-Kwartaaluitkering + € 200,00 (2 van 3 delen van € 300,00, komt in apr) · Nog over te boeken met spaar + € 45,00.
-Huur (− € 1.200,00) is al geboekt en telt dus niet. Vrij te besteden is € 1.410,00.
+Nog over te boeken met spaar + € 45,00. Huur (− € 1.200,00) is al geboekt en telt dus niet; de Kwartaaluitkering
+(jan, apr, jul, okt) wordt in maart niet verwacht en telt dus ook niet. Vrij te besteden is € 1.410,00.
 
 ### 8.6 Potjes en de spaarrekening
 
@@ -1947,15 +1941,15 @@ Tag Tanken met Krijg ik terug vanaf 01-01-2027, startbedrag € 50,00 op 01-01-2
 
 | ID | Gegeven | Verwacht |
 |---|---|---|
-| I1 | Saldo betaal € 1.850,00 op 10-03; Huur maart geboekt; Energie, Salaris, Verzekering, RESERVERINGEN en Kwartaaluitkering maart niet geboekt; Tanken openstaand € 60,00 met Tel mee; open Nog overboeken: alleen − € 45,00 uit Onderhoud; niets tijdelijk geleend | vrij te besteden **€ 1.410,00**; nog verwacht **+ € 2.215,00** = Salaris + 3.000,00, Energie − 150,00 (te laat), Verzekering − 480,00, RESERVERINGEN − 400,00, Kwartaaluitkering + 200,00 (2 van 3 delen, komt in apr), Nog over te boeken met spaar + 45,00; **nog te besteden € 3.625,00**; de regels van de rekensom tellen exact op |
-| I2 | I1 met Energie maart afgevinkt | nog verwacht + € 2.365,00; nog te besteden € 3.775,00 |
-| I3 | I1 met Energie geboekt − € 162,40 (saldo nu € 1.687,60) | nog verwacht + € 2.365,00; nog te besteden **€ 3.612,60** |
-| I4 | Kwartaaluitkering € 300,00 (1,4,7,10) | deel in februari € 100,00 · maart € 200,00 · april hele € 300,00 als gewone post · mei € 100,00 |
-| I5 | Kwartaalinkomst € 100,00 (1,4,7,10) | februari € 33,33 · maart € 66,66 (naar beneden) |
-| I6 | Jaarinkomst € 1.200,00 in mei (5) | juni € 100,00 · november € 600,00 · januari € 800,00 · april € 1.100,00 · mei hele bedrag |
-| I7 | Kwartaaluitkering heeft in maart al een boeking (bijvoorbeeld een correctie) | geen deel in maart |
+| I1 | Saldo betaal € 1.850,00 op 10-03; Huur maart geboekt; Energie, Salaris, Verzekering, RESERVERINGEN en Kwartaaluitkering maart niet geboekt; Tanken openstaand € 60,00 met Tel mee; open Nog overboeken: alleen − € 45,00 uit Onderhoud; niets tijdelijk geleend | vrij te besteden **€ 1.410,00**; nog verwacht **+ € 2.015,00** = Salaris + 3.000,00, Energie − 150,00 (te laat), Verzekering − 480,00, RESERVERINGEN − 400,00, Nog over te boeken met spaar + 45,00 (Kwartaaluitkering niet: maart is geen uitkeringsmaand); **nog te besteden € 3.425,00**; de regels van de rekensom tellen exact op |
+| I2 | I1 met Energie maart afgevinkt | nog verwacht + € 2.165,00; nog te besteden € 3.575,00 |
+| I3 | I1 met Energie geboekt − € 162,40 (saldo nu € 1.687,60) | nog verwacht + € 2.165,00; nog te besteden **€ 3.412,60** |
+| I4 | Kwartaaluitkering € 300,00 (1,4,7,10), niet geboekt | februari, maart en mei: telt niet · april: hele € 300,00 als gewone post |
+| I5 | I4 en nog te besteden in maart en april | maart gelijk aan zonder de post · april € 300,00 hoger; vrij te besteden gelijk |
+| I6 | Jaarinkomst € 1.200,00 in mei (5) | alleen in mei, met het hele bedrag · juni, november, januari en april: telt niet |
+| I7 | Kwartaaluitkering is in april al geboekt | telt in april niet meer mee (ook niet als het bedrag afwijkt) |
 | I8 | Saldo € 300,00, minimaal € 500,00, nog verwacht − € 400,00, verder niets | nog te besteden − € 600,00; Aandacht: minimum niet gehaald, tekort € 600,00 |
-| I9 | Met tijdelijk geleend € 200,00 uitstaand bij I1 | regel "− Tijdelijk geleend van spaar € 200,00" verschijnt; nog te besteden € 3.425,00 |
+| I9 | Met tijdelijk geleend € 200,00 uitstaand bij I1 | regel "− Tijdelijk geleend van spaar € 200,00" verschijnt; nog te besteden € 3.225,00 |
 | I10 | Jaar 2026 bekijken (peildag 31-12-2026) | geen nog verwacht, geen komt nog terug, geen open Nog overboeken |
 | I11 | Twee banktransacties op betaal wachten | waarschuwing bij het getal met knop Boeken |
 | I12 | Grote uitgave: Verzekering − € 480,00 verwacht en niet geboekt in maart | Aandacht "grote uitgave op komst"; een maandpost van − € 300,00 niet |

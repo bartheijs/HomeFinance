@@ -552,12 +552,12 @@ er iets meetelt) + nog verwacht deze maand. "Nog verwacht" is netto: `expectedIn
 post, plus een open verrekening met spaar. `addsUp` is waar als de regels samen `spendableEndOfMonth` zijn; getest
 met een fixture en met de voorbeelddata. Vervangt `SpendableExplanation` (de zin).
 
-### Kwartaal- en jaarinkomsten in "nog te besteden" (`ExpectedShare`)
+### Kwartaal- en jaarposten in "nog te besteden"
 
-Een inkomst (IN) per kwartaal of jaar telt in een maand waarin hij niet komt (en niet geboekt is) voor een deel mee
-in `Spendable.expectedItems`: in maand `part` van `of` maanden sinds de vorige uitbetaling `part/of` van het bedrag
-(cumulatief, naar beneden afgerond op centen). `ExpectedItem.share` geeft deel, aantal en de maand van de volgende
-uitbetaling. In de maand van uitbetaling telt het hele bedrag zolang het er niet is. Uitgaven worden niet verdeeld.
+Een post per kwartaal of jaar staat alleen in `Spendable.expectedItems` in een maand waarin hij verwacht wordt
+(`BudgetItem.expectedMonths`), met het volle `planAmount`, zolang er in die begrotingsmaand niets op geboekt is en
+hij niet is afgevinkt. In de andere maanden telt hij niet mee, voor inkomsten en uitgaven (keuze A, 29-11-2026).
+`ExpectedShare` en `ExpectedItem.share` (de verdeling "1 van 3 delen" van 22-11-2026) zijn vervallen.
 
 ### Vooruitblik met eerdere uitgaven (`PotHistoryAverage`)
 
