@@ -731,3 +731,18 @@ Drie kleine afwijkingen tussen app en spec, gevonden bij het bijwerken van de sp
 2. **"Vrij te besteden"** staat nog op de telefoonpagina (onder het hoofdgetal en als titel van de trendgrafiek) en in
    Rapporten; weghalen of hernoemen, net als op het Dashboard.
 3. **Trendgrafiek** rekent zonder "Komt nog terug"; gelijk trekken met het hoofdgetal.
+
+## Wens: kwartaal- en jaarinkomsten verdelen over de maanden ná ontvangst (29 november 2026, keuze B)
+
+Nu telt een kwartaalinkomst (bijv. kinderbijslag) elke maand voor een derde mee, ook vóórdat hij binnen is. Daardoor
+telt "nog te besteden" geld mee dat nog niet op de rekening staat. De gebruiker koos **B: binnengekomen geld verdelen**:
+- Komt een kwartaal- of jaarinkomst binnen, dan telt in die maand 1/n mee (n = 3 bij kwartaal, 12 bij jaar) en
+  schuift de rest automatisch door naar de volgende maanden, 1/n per maand.
+- Een maand zonder ontvangst telt alleen wat er van de vorige betaling is doorgeschoven, nooit geld dat nog moet
+  komen.
+- In de rekensom op het Dashboard een eigen regel, bijv. "+ Meegenomen uit januari (kinderbijslag): € …"; bij "Nog
+  verwacht deze maand" verschijnt de kwartaalpost niet meer in maanden zonder ontvangst.
+- **Startbedrag**: voor de periode na de laatste betaling vóór de start van de app een eenmalig "nog te verdelen"
+  bedrag per post (zoals het startbedrag bij een tag), zodat ook de eerste maanden kloppen.
+- Rekenregel in `HFInsight`, met tests (ontvangst, doorschuiven, te vroeg/laat ontvangen, ander bedrag dan plan,
+  jaarpost). Kerncijfers zullen veranderen: dat is de bedoeling; nieuwe basis na controle.
