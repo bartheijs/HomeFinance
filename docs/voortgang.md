@@ -726,8 +726,9 @@ Daarna: proefdraai opnieuw. Pas importeren als de jaren kloppen. Proefdraai-hulp
 ## Later (afspraak 23 november 2026)
 
 Drie kleine afwijkingen tussen app en spec, gevonden bij het bijwerken van de spec:
-1. **Rapporten** staat niet meer in de zijbalk (onder Inzicht staat alleen Maandgrid); terugzetten, met Maandgrid
-   eronder.
+1. **Rapporten** blijft voorlopig weg uit de zijbalk (besluit gebruiker 29 november): de huidige rapporten waren niet
+   logisch en het is nog niet duidelijk welke rapporten wel nuttig zijn. Backlog: later samen bepalen welke
+   rapporten er komen; tot dan het scherm laten staan in de code, niet in de zijbalk.
 2. **"Vrij te besteden"** staat nog op de telefoonpagina (onder het hoofdgetal en als titel van de trendgrafiek) en in
    Rapporten; weghalen of hernoemen, net als op het Dashboard.
 3. **Trendgrafiek** rekent zonder "Komt nog terug"; gelijk trekken met het hoofdgetal.
