@@ -732,17 +732,15 @@ Drie kleine afwijkingen tussen app en spec, gevonden bij het bijwerken van de sp
    Rapporten; weghalen of hernoemen, net als op het Dashboard.
 3. **Trendgrafiek** rekent zonder "Komt nog terug"; gelijk trekken met het hoofdgetal.
 
-## Wens: kwartaal- en jaarinkomsten verdelen over de maanden ná ontvangst (29 november 2026, keuze B)
+## Wens: kwartaal- en jaarinkomsten tellen in de maand van ontvangst (29 november 2026, keuze A)
 
-Nu telt een kwartaalinkomst (bijv. kinderbijslag) elke maand voor een derde mee, ook vóórdat hij binnen is. Daardoor
-telt "nog te besteden" geld mee dat nog niet op de rekening staat. De gebruiker koos **B: binnengekomen geld verdelen**:
-- Komt een kwartaal- of jaarinkomst binnen, dan telt in die maand 1/n mee (n = 3 bij kwartaal, 12 bij jaar) en
-  schuift de rest automatisch door naar de volgende maanden, 1/n per maand.
-- Een maand zonder ontvangst telt alleen wat er van de vorige betaling is doorgeschoven, nooit geld dat nog moet
-  komen.
-- In de rekensom op het Dashboard een eigen regel, bijv. "+ Meegenomen uit januari (kinderbijslag): € …"; bij "Nog
-  verwacht deze maand" verschijnt de kwartaalpost niet meer in maanden zonder ontvangst.
-- **Startbedrag**: voor de periode na de laatste betaling vóór de start van de app een eenmalig "nog te verdelen"
-  bedrag per post (zoals het startbedrag bij een tag), zodat ook de eerste maanden kloppen.
-- Rekenregel in `HFInsight`, met tests (ontvangst, doorschuiven, te vroeg/laat ontvangen, ander bedrag dan plan,
-  jaarpost). Kerncijfers zullen veranderen: dat is de bedoeling; nieuwe basis na controle.
+Nu telt een kwartaalinkomst (bijv. kinderbijslag) elke maand voor een derde mee, ook vóórdat hij binnen is. De
+gebruiker koos **A: tellen als het binnenkomt** ("het is de stand van dat moment; dan vertelt het echt wat je uit te
+geven hebt; dat het later nog binnenkomt, bedenk ik zelf"):
+- Een kwartaal- of jaarinkomst telt in "nog te besteden" en "nog verwacht deze maand" **alleen in de maand waarin hij
+  verwacht wordt** (de gekozen maanden van de post), met het volle bedrag per keer; in de andere maanden niet.
+- Geen verdeling over maanden, geen doorschuiven, geen startbedrag nodig.
+- Eerst nagaan waar de huidige verdeling (in maand k van g telt k/g) zit en die voor inkomsten terugdraaien naar
+  "volle bedrag in de verwachte maand". Uitgaven per kwartaal/jaar ongewijzigd laten, tenzij die dezelfde verdeling
+  gebruiken: dan melden.
+- Tests; kerncijfers veranderen (bedoeld), nieuwe basis na controle met de gebruiker.
