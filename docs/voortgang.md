@@ -744,3 +744,11 @@ geven hebt; dat het later nog binnenkomt, bedenk ik zelf"):
   "volle bedrag in de verwachte maand". Uitgaven per kwartaal/jaar ongewijzigd laten, tenzij die dezelfde verdeling
   gebruiken: dan melden.
 - Tests; kerncijfers veranderen (bedoeld), nieuwe basis na controle met de gebruiker.
+
+## Besluit 29 november 2026: een boeking telt in de maand waarin ze valt
+
+"Nog te besteden" moet vertellen wat er in die maand écht te besteden is. Daarom: **een boeking telt voor de
+begroting in de maand van haar datum.** "Hoort bij maand" is alleen voor uitzonderingen. Ook als de Excel van de
+gebruiker een betaling eind van de maand in de kolom van de volgende maand zette (bijv. de hypotheek rond de 28e),
+volgt de app de datum. Geen instelling "hoort bij de volgende maand". Sluit aan bij keuze A voor kwartaalinkomsten
+(tellen in de maand van ontvangst). In de spec opnemen bij de volgende spec-ronde.
