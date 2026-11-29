@@ -53,7 +53,7 @@ De volledige lijst oud → nieuw: `docs/ux/begrippen-voorstel.md`, secties "Door
 | Telt in je begroting als (was: hoort bij post) | De post op de betaalrekening waarop de overboeking van Automatisch sparen als uitgave telt. |
 | Minimaal op je betaalrekening aan het eind van de maand (was: anti-rood) | Een vast bedrag per jaar dat je altijd laat staan, zodat je niet rood komt; in de rekensom "de buffer". |
 | Tijdelijk geleend van spaar (was: tijdelijk anti-rood) | Geld dat je even van spaar haalt en later terugzet; de app telt wat er nog uitstaat. |
-| Vrij te besteden (was: besteedbaar nu) | Saldo betaalrekening min de buffer, min tijdelijk geleend, plus wat er nog terugkomt. Alleen nog op de telefoonpagina, in Rapporten en in de kerncijfers. |
+| Vrij te besteden (was: besteedbaar nu) | Saldo betaalrekening min de buffer, min tijdelijk geleend, plus wat er nog terugkomt. Niet meer op het Dashboard en de telefoonpagina; nog wel in het jaarblok van het Maandgrid, de Excel-export, Rapporten (niet in de zijbalk) en de kerncijfers. |
 | Nog te besteden deze maand | Het hoofdgetal: vrij te besteden plus wat er deze maand nog verwacht wordt (zie de rekensom). |
 | Nog verwacht | Status van een post die deze maand nog komt en nog niet te laat is (was: open). |
 | Nog overboeken (was: Verrekenen met spaar, Spaaroverboeking) | Iets dat je vanaf betaal betaalde maar bij een potje hoort (of andersom); je zet het later in één overboeking met spaar recht. |
@@ -537,8 +537,10 @@ schuift horizontaal buiten beeld, de zijbalk blijft zichtbaar (rondes 15–18, 6
 
 Eén pagina (HTML en PDF) in een gekozen cloudmap, alleen lezen, licht en donker, ontworpen voor 375 punten breed
 zonder horizontaal schuiven. In deze volgorde:
-1. **Nog te besteden deze maand** als hoofdgetal (zelfde getal als het Dashboard), met "Vrij te besteden"
-   eronder en per meetellende tag "Komt nog terug: <tag>". Zonder begroting: "Er is nog geen begroting voor …".
+1. **Nog te besteden deze maand** als hoofdgetal (zelfde getal als het Dashboard), met dezelfde korte rekensom
+   eronder (`SpendableBreakdown`); onder "Komt nog terug" de meetellende tags, en "Nog verwacht deze maand" klapt
+   uit in inkomsten en uitgaven per post (zonder script). Geen "Vrij te besteden". Zonder begroting: "Er is nog
+   geen begroting voor …".
 2. **Voor het gezin** (6l): per gekozen eigenaar (bv. een kind) een kaart met het totaal en de potjes met saldo.
    Alleen de eigenaren die de gebruiker aanvinkt.
 3. **Gezamenlijke spaarpot** (6l, 6o): één gekozen potje met het saldo nu en de verwachte stand over 3, 6 en 12
@@ -548,7 +550,7 @@ zonder horizontaal schuiven. In deze volgorde:
    verandert voor het datumveld. Een klein ingebouwd script toont de stand op de gekozen dag; geen internet of
    externe bestanden. Vóór vandaag of na het einde: een korte melding. Zonder scripts (voorvertoning, PDF) is het
    datumveld verborgen en staat alleen de stand per maand er.
-4. Uitgaven deze maand; optioneel vaste posten, de trend "Vrij te besteden per maand", rekeningen en potjes.
+4. Uitgaven deze maand; optioneel vaste posten, de trend "Nog te besteden per maand", rekeningen en potjes.
 
 Instellen bij Instellingen › Telefoon (kaart "Voor het gezin": vinkjes per eigenaar, keuzelijst met potjes, het
 aantal maanden vooruit). Zolang er niets gekozen is, staan de onderdelen er niet op. Opgeslagen in

@@ -113,10 +113,10 @@ struct SettingsPhoneTab: View {
     private var sectionsCard: some View {
         Card("Wat staat erop", icon: "list.bullet.rectangle") {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Nog te besteden deze maand, vrij te besteden en de uitgaven van deze maand staan er altijd op.")
+                Text("Nog te besteden deze maand, met de rekensom, en de uitgaven van deze maand staan er altijd op.")
                     .font(.callout).foregroundStyle(.secondary)
                 optionToggle("Vaste posten van deze maand", \.showFixedItems)
-                optionToggle("Verloop van vrij te besteden per maand", \.showTrend)
+                optionToggle("Verloop van nog te besteden per maand", \.showTrend)
                 optionToggle("Saldo per rekening", \.showAccounts)
                 optionToggle("Potjes", \.showPots)
             }

@@ -56,6 +56,8 @@ public struct PhoneSnapshot: Equatable, Sendable {
         public let borrowed: Money
         /// Tags waarvan wat er nog terugkomt al meetelt; leeg als er geen zijn.
         public let returning: [ReturningLine]
+        /// De opbouw van nog te besteden als korte rekensom, zoals onder het grote getal op het Dashboard.
+        public let breakdown: SpendableBreakdown
         public let month: MonthSpending
         public let fixedItems: FixedItems
         /// Besteedbaar per maandeinde t/m vandaag.
@@ -165,6 +167,7 @@ public enum PhoneDashboard {
                 spendableEndOfMonth: spendable.spendableEndOfMonth,
                 borrowed: try Insight.temporaryLoanOutstanding(db, on: today),
                 returning: spendable.returningTags.map { PhoneSnapshot.ReturningLine(name: $0.name, amount: $0.amount) },
+                breakdown: SpendableBreakdown(spendable),
                 month: PhoneSnapshot.MonthSpending(month: today.month, expenses: dashboard.monthExpenses,
                                                    planExpenses: dashboard.planExpenses,
                                                    percent: percent(dashboard.monthExpenses, of: dashboard.planExpenses)),

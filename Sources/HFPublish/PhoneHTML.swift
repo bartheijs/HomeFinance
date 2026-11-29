@@ -1,5 +1,6 @@
 import Foundation
 import HFCore
+import HFInsight
 
 extension PhoneDashboard {
     /// Eén pagina voor de telefoon: alle opmaak in het bestand zelf, geen externe bronnen. Het enige script is
@@ -98,34 +99,59 @@ extension PhoneDashboard {
         """
     }
 
-    /// Het hoofdgetal: wat er deze maand nog te besteden is, zoals op het Dashboard van de Mac. Besteedbaar nu
-    /// staat eronder; geleend geld, nog over te boeken bedragen en tags die meetellen staan in de notities.
+    /// Het hoofdgetal: wat er deze maand nog te besteden is, zoals op het Dashboard van de Mac, met dezelfde korte
+    /// rekensom eronder (`SpendableBreakdown`). "Komt nog terug" staat per tag uitgesplitst; "Nog verwacht deze
+    /// maand" klapt uit in inkomsten en uitgaven per post (`<details>`, werkt zonder script).
     static func hero(_ budget: PhoneSnapshot.Budget, snapshot: PhoneSnapshot) -> String {
-        var notes: [String] = []
-        for tag in budget.returning {
-            notes.append(row("Komt nog terug: \(tag.name)", amount(tag.amount)))
-        }
-        if !budget.borrowed.isZero {
-            notes.append(row("Tijdelijk geleend van spaar", amount(budget.borrowed)))
-        }
-        if !snapshot.openReimbursement.isZero {
-            notes.append(row("Nog over te boeken van spaar", amount(snapshot.openReimbursement)))
-        }
-        let main = budget.spendableEndOfMonth, now = budget.spendable
+        let main = budget.spendableEndOfMonth, b = budget.breakdown
         let monthName = Day.monthNames[snapshot.today.month - 1]
         var lines = ["<section class=\"hero\">",
                      "<div class=\"label\">Nog te besteden deze maand</div>",
                      "<div class=\"big\(main.isNegative ? " neg" : "")\">\(bigAmount(main))</div>",
                      "<div class=\"sub\">Als alle vaste lasten en inkomsten van \(monthName) binnen zijn.</div>",
-                     "<div class=\"now\">Vrij te besteden <strong\(now.isNegative ? " class=\"neg\"" : "")>\(amount(now))</strong></div>"]
-        if !notes.isEmpty {
-            lines.append("<div class=\"notes\">\n\(notes.joined(separator: "\n"))\n</div>")
+                     "<div class=\"sum\">"]
+        for line in b.lines {
+            let sign = line.kind == .balance ? "" : (line.amount.isNegative ? "− " : "+ ")
+            let label = sign + line.title
+            switch line.kind {
+            case .returning:
+                lines.append(row(label, amount(line.amount.magnitude)))
+                for tag in budget.returning {
+                    lines.append(row(tag.name, amount(tag.amount), classes: "part"))
+                }
+            case .expected:
+                lines.append(expectedDetails(label, line.amount.magnitude, b))
+            default:
+                lines.append(row(label, amount(line.amount.magnitude)))
+            }
         }
-        if !budget.returning.isEmpty {
-            lines.append("<div class=\"sub fine\">Geld dat nog terugkomt, telt al mee.</div>")
-        }
+        lines.append(row("= Nog te besteden deze maand", amount(b.total), classes: "total\(b.total.isNegative ? " neg" : "")"))
+        lines.append("</div>")
         lines.append("</section>")
         return lines.joined(separator: "\n")
+    }
+
+    /// "Nog verwacht deze maand" als uitklapper met de verwachte inkomsten en uitgaven per post.
+    static func expectedDetails(_ label: String, _ total: Money, _ b: SpendableBreakdown) -> String {
+        var lines = ["<details class=\"expected\">",
+                     "<summary><span class=\"name\">\(escape(label))</span><span class=\"amt\">\(amount(total))</span></summary>"]
+        if b.expectedIncome.isEmpty && b.expectedExpenses.isEmpty {
+            lines.append("<div class=\"sub part\">Niets meer verwacht deze maand.</div>")
+        }
+        for (title, group) in [("Inkomsten", b.expectedIncome), ("Uitgaven", b.expectedExpenses)] where !group.isEmpty {
+            lines.append("<div class=\"group\">\(title)</div>")
+            for item in group {
+                let name = item.isLate ? "\(item.title) (te laat)" : item.title
+                lines.append(row(name, signed(item.amount), classes: "part\(item.isLate ? " late" : "")"))
+            }
+        }
+        lines.append("</details>")
+        return lines.joined(separator: "\n")
+    }
+
+    /// Bedrag met altijd een teken (+ of −).
+    static func signed(_ money: Money) -> String {
+        money.isNegative ? amount(money) : "+" + amount(money)
     }
 
     /// De potjes van één kind: totaal en per pot het saldo.
@@ -283,7 +309,7 @@ extension PhoneDashboard {
         return lines.joined(separator: "\n")
     }
 
-    /// Vlakgrafiek van besteedbaar per maandeinde; nil bij minder dan twee punten.
+    /// Vlakgrafiek van nog te besteden per maandeinde; nil bij minder dan twee punten.
     static func trendCard(_ points: [PhoneSnapshot.TrendPoint]) -> String? {
         guard points.count >= 2 else { return nil }
         let width = 340.0, top = 10.0, bottom = 100.0, left = 6.0, right = 334.0
@@ -298,7 +324,7 @@ extension PhoneDashboard {
         let line = points.indices.map { "\(f(x($0))),\(f(y(values[$0])))" }.joined(separator: " ")
         let zero = y(0)
         let area = "\(f(x(0))),\(f(zero)) \(line) \(f(x(points.count - 1))),\(f(zero))"
-        var svg = ["<svg class=\"trend\" viewBox=\"0 0 \(Int(width)) 122\" width=\"100%\" role=\"img\" aria-label=\"Verloop van vrij te besteden per maand\">",
+        var svg = ["<svg class=\"trend\" viewBox=\"0 0 \(Int(width)) 122\" width=\"100%\" role=\"img\" aria-label=\"Verloop van nog te besteden per maand\">",
                    "<polygon class=\"area\" points=\"\(area)\"/>",
                    "<line class=\"zero\" x1=\"\(f(left))\" y1=\"\(f(zero))\" x2=\"\(f(right))\" y2=\"\(f(zero))\"/>",
                    "<polyline class=\"line\" points=\"\(line)\"/>",
@@ -316,7 +342,7 @@ extension PhoneDashboard {
         }
         return """
         <section class="card">
-        <h2>Vrij te besteden per maand</h2>
+        <h2>Nog te besteden per maand</h2>
         \(svg.joined(separator: "\n"))
         <div class="sub cap">\(caption("Laagst", lowest))<br>\(caption("Hoogst", highest))</div>
         </section>
@@ -400,12 +426,23 @@ extension PhoneDashboard {
     .missing{margin:6px 0 8px;font-size:26px;line-height:1.25;font-weight:700}
     .sub{font-size:15px;color:var(--muted)}
     .sub strong{color:var(--text);font-weight:600}
-    .now{margin-top:14px;font-size:17px;color:var(--muted)}
-    .now strong{color:var(--text);font-weight:600}
-    .now strong.neg{color:var(--red)}
+    .sum{margin-top:16px;border-top:1px solid var(--line)}
+    .sum .row{font-size:15px;padding:8px 0}
+    .sum .row.part{font-size:14px;padding:5px 0 5px 16px;color:var(--muted)}
+    .sum .row.part .amt{font-weight:500}
+    .sum .row.late .name{color:var(--red)}
+    .sum .row.total{font-weight:600;border-bottom:0;padding-bottom:0}
+    .expected{border-bottom:1px solid var(--line)}
+    .expected summary{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 0;\
+    font-size:15px;cursor:pointer;list-style:none}
+    .expected summary::-webkit-details-marker{display:none}
+    .expected summary .name::after{content:" ›";color:var(--accent);font-weight:700}
+    .expected[open] summary .name::after{content:" ⌄"}
+    .expected .group{margin:6px 0 0 16px;font-size:13px;font-weight:600;color:var(--muted)}
+    .expected .row:last-child{border-bottom:0}
+    .expected .sub.part{padding:0 0 8px 16px}
     .fine{margin-top:10px;font-size:13px}
     .when{display:block;font-size:13px;color:var(--muted)}
-    .notes{margin-top:18px;border-top:1px solid var(--line)}
     .card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:16px}
     .mid{margin:4px 0 2px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
     .bar{display:block;margin:12px 0 8px}
@@ -418,13 +455,11 @@ extension PhoneDashboard {
     .rows.plain{margin-top:0;border-top:0}
     .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;\
     border-bottom:1px solid var(--line)}
-    .rows .row:last-child,.notes .row:last-child{border-bottom:0;padding-bottom:0}
+    .rows .row:last-child{border-bottom:0;padding-bottom:0}
     .rows.plain .row{padding:0}
     .row.small{font-size:16px;padding:9px 0}
     .name{min-width:0;overflow-wrap:anywhere}
     .amt{white-space:nowrap;font-weight:600}
-    .notes .row{font-size:15px}
-    .notes .name{color:var(--muted)}
     .neg,.neg .name,.neg .amt,.sub strong.neg{color:var(--red)}
     .trend{display:block;height:auto;margin-top:14px}
     .area{fill:var(--soft)}

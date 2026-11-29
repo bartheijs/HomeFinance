@@ -136,11 +136,15 @@ private func snapshot(_ fixture: Fixture) throws -> PhoneSnapshot {
         #expect(html.contains("Bijgewerkt op <strong>15 mrt 2027</strong> om 14:03"))
                 #expect(html.contains("Nog te besteden deze maand"))
         #expect(html.contains("€&nbsp;6.740<span class=\"cents\">,00</span>"))
-        #expect(html.contains("Vrij te besteden <strong>€&nbsp;3.810,00</strong>"))
+        #expect(!html.contains("Vrij te besteden"))
+        #expect(html.contains("<span class=\"name\">Huidig saldo betaalrekening</span>"))
+        #expect(html.contains("− Minimaal op de rekening aan het eind van de maand"))
+        #expect(html.contains("+ Nog verwacht deze maand"))
+        #expect(html.contains("= Nog te besteden deze maand</span><span class=\"amt\">€&nbsp;6.740,00</span>"))
         #expect(html.contains("Uitgaven in maart"))
         #expect(html.contains("101% van €&nbsp;1.390,00 gepland"))
         #expect(html.contains("Tijdelijk geleend van spaar"))
-        #expect(html.contains("Nog over te boeken van spaar"))
+        #expect(html.contains("Nog over te boeken met spaar"))
         #expect(html.contains("Niet toegewezen op spaar"))
         #expect(html.contains("−€&nbsp;40,00"))
         #expect(html.contains(">jan</text>") && html.contains(">mrt</text>"))
@@ -166,11 +170,11 @@ private func snapshot(_ fixture: Fixture) throws -> PhoneSnapshot {
 
     @Test func optionsLeaveSectionsOut() throws {
         let all = try page()
-        #expect(all.contains("Vaste posten in maart") && all.contains("Vrij te besteden per maand")
+        #expect(all.contains("Vaste posten in maart") && all.contains("Nog te besteden per maand")
                 && all.contains("<h2>Rekeningen</h2>") && all.contains("<h2>Reserveringen</h2>"))
         let none = try page(PublishOptions(showAccounts: false, showFixedItems: false, showTrend: false, showPots: false))
         #expect(!none.contains("Vaste posten in maart"))
-        #expect(!none.contains("Vrij te besteden per maand"))
+        #expect(!none.contains("Nog te besteden per maand"))
         #expect(!none.contains("<h2>Rekeningen</h2>"))
         #expect(!none.contains("<h2>Reserveringen</h2>"))
         #expect(!none.contains("Niet toegewezen"))
@@ -188,7 +192,7 @@ private func snapshot(_ fixture: Fixture) throws -> PhoneSnapshot {
         try fixture.db.write { try $0.execute(sql: "UPDATE budgetYear SET antiRood = 900000") }
         let html = PhoneDashboard.html(try snapshot(fixture), timeZone: amsterdam)
         #expect(html.contains("<div class=\"big neg\">−€&nbsp;1.760"))                     // 6.740 − 8.500 extra anti-rood
-        #expect(html.contains("Vrij te besteden <strong class=\"neg\">−€&nbsp;4.690,00</strong>"))
+        #expect(html.contains("<div class=\"row total neg\"><span class=\"name\">= Nog te besteden deze maand</span><span class=\"amt\">−€&nbsp;1.760,00</span>"))
     }
 
     /// Schrijft de pagina van de fixture weg om hem te bekijken: HF_PUBLISH_EXAMPLE=<pad> swift test …

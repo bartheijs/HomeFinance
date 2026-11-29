@@ -83,18 +83,18 @@ private struct Family {
         let html = try family.page()
         #expect(html.contains("<div class=\"label\">Nog te besteden deze maand</div>"))
         #expect(html.contains("€&nbsp;6.820<span class=\"cents\">,00</span>"))
-        #expect(html.contains("Vrij te besteden <strong>€&nbsp;3.890,00</strong>"))
-        #expect(html.contains("Komt nog terug: Tanken &lt;auto&gt;"))
-        #expect(html.contains("Geld dat nog terugkomt, telt al mee."))
-        // Het hoofdgetal staat vóór besteedbaar nu.
-        #expect(html.range(of: "6.820")!.lowerBound < html.range(of: "Vrij te besteden")!.lowerBound)
+        #expect(!html.contains("Vrij te besteden"))
+        #expect(html.contains("+ Komt nog terug</span><span class=\"amt\">€&nbsp;80,00</span>"))
+        #expect(html.contains("<div class=\"row part\"><span class=\"name\">Tanken &lt;auto&gt;</span><span class=\"amt\">€&nbsp;80,00</span>"))
+        // De rekensom telt op tot het hoofdgetal en staat eronder.
+        #expect(budget.breakdown.addsUp && budget.breakdown.total == budget.spendableEndOfMonth)
+        #expect(html.range(of: "6.820")!.lowerBound < html.range(of: "Huidig saldo betaalrekening")!.lowerBound)
     }
 
     @Test func noReturningLineWithoutATagThatCounts() throws {
         let html = PhoneDashboard.html(try Fixture().db.read { try PhoneDashboard.make($0, today: Fixture.today, now: now) },
                                        timeZone: amsterdam)
         #expect(!html.contains("Komt nog terug"))
-        #expect(!html.contains("Geld dat nog terugkomt"))
     }
 
     // MARK: Potjes van de kinderen

@@ -9,7 +9,7 @@ public struct PublishOptions: Codable, Equatable, Sendable {
     public var showAccounts: Bool
     /// Vaste posten van deze maand (betaald, open, te laat).
     public var showFixedItems: Bool
-    /// Verloop van besteedbaar per maandeinde.
+    /// Verloop van nog te besteden per maandeinde.
     public var showTrend: Bool
     /// Potten op de spaarrekening.
     public var showPots: Bool

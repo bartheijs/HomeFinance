@@ -729,8 +729,12 @@ Drie kleine afwijkingen tussen app en spec, gevonden bij het bijwerken van de sp
 1. **Rapporten** blijft voorlopig weg uit de zijbalk (besluit gebruiker 29 november): de huidige rapporten waren niet
    logisch en het is nog niet duidelijk welke rapporten wel nuttig zijn. Backlog: later samen bepalen welke
    rapporten er komen; tot dan het scherm laten staan in de code, niet in de zijbalk.
-2. **"Vrij te besteden"** staat nog op de telefoonpagina (onder het hoofdgetal en als titel van de trendgrafiek) en in
-   Rapporten; weghalen of hernoemen, net als op het Dashboard.
+2. ~~**"Vrij te besteden"** staat nog op de telefoonpagina (onder het hoofdgetal en als titel van de trendgrafiek) en in
+   Rapporten; weghalen of hernoemen, net als op het Dashboard.~~ **Klaar (29 november 2026):** op de telefoonpagina
+   staat onder het hoofdgetal nu dezelfde korte rekensom als op het Dashboard ("Nog verwacht deze maand" klapt uit,
+   zonder script); de trend heet "Nog te besteden per maand", ook bij Instellingen › Telefoon. De regel "Nog over
+   te boeken van spaar" staat nu als "Nog over te boeken met spaar" onder Nog verwacht. Rapporten (niet in de
+   zijbalk) is ongemoeid gelaten.
 3. **Trendgrafiek** rekent zonder "Komt nog terug"; gelijk trekken met het hoofdgetal.
 
 ## Wens: kwartaal- en jaarinkomsten tellen in de maand van ontvangst (29 november 2026, keuze A; gebouwd)

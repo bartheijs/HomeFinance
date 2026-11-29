@@ -37,6 +37,7 @@ app geeft de opties uit de instellingen mee.
 | `budget.spendable`, `.spendableEndOfMonth` | besteedbaar nu en nog te besteden deze maand | `spendable` |
 | `budget.borrowed` | tijdelijk geleend van spaar dat nog uitstaat (nul = niets) | `temporaryLoanOutstanding` |
 | `budget.returning` | tags met "telt mee in nog te besteden" en wat er nog terugkomt (naam, bedrag) | `spendable.returningTags` |
+| `budget.breakdown` | de rekensom onder het hoofdgetal, dezelfde als op het Dashboard (regels, verwachte posten, uitkomst) | `SpendableBreakdown(spendable)` |
 | `budget.month` | `expenses` en `planExpenses` (beide negatief) en `percent` (nil zonder plan) | `dashboard` |
 | `budget.fixedItems` | `paidCount`, `openCount`, `lateCount` en `late` (naam en planbedrag) | `fixedItemsStatus` |
 | `budget.trend` | besteedbaar per maandeinde t/m vandaag | `spendableSeries` |
@@ -80,13 +81,15 @@ Eén volledig HTML-document voor een telefoon:
 - Licht en donker via `prefers-color-scheme`; systeemlettertype.
 - Bovenaan "HomeFinance" en "Bijgewerkt op 15 mrt 2027 om 14:03". Zonder scripts kan de pagina niet zelf melden
   dat hij oud is; daarom staat de datum duidelijk bovenaan.
-- Volgorde: "Nog te besteden deze maand" (groot, zoals op het Dashboard van de Mac), daaronder "Vrij te besteden",
-  eventueel "Komt nog terug: <tag>" (met de zin "Geld dat nog terugkomt, telt al mee."),
-  "tijdelijk geleend van spaar" en "nog over te boeken van spaar"; dan per kind een kaart met de potjes; de
+- Volgorde: "Nog te besteden deze maand" (groot, zoals op het Dashboard van de Mac), daaronder dezelfde korte
+  rekensom als op het Dashboard (`budget.breakdown`): huidig saldo betaalrekening, − minimaal op de rekening,
+  − tijdelijk geleend van spaar (als er iets uitstaat), + komt nog terug (als een tag meetelt, met de tags
+  eronder), + nog verwacht deze maand (een `<details>` die uitklapt in inkomsten en uitgaven per post, met
+  "(te laat)" en de regel "Nog over te boeken met spaar"; werkt zonder script) en = nog te besteden deze maand.
+  Geen "Vrij te besteden" (afspraak 23 november 2026). Dan per kind een kaart met de potjes; de
   gezamenlijke spaarpot met "Over 3/6/12 maanden" en de maand eronder, een eigen datum en de stand per maand; uitgaven van de maand tegen plan, vaste
-  posten, verloop, rekeningen, potten.
-- Eén accentkleur. Rood alleen voor posten die te laat zijn en voor een negatief bedrag bij nog te besteden of
-  besteedbaar nu.
+  posten, verloop ("Nog te besteden per maand"), rekeningen, potten.
+- Eén accentkleur. Rood alleen voor posten die te laat zijn en voor een negatief bedrag bij nog te besteden.
 - Bedragen via `Money.formatted()`, maanden via `Day.monthNames` en `Day.monthNamesShort`.
 - Alle tekst van de gebruiker (namen van rekeningen, posten en potten) gaat door `PhoneDashboard.escape`.
 - Bestaat het begrotingsjaar niet, dan staat er "Er is nog geen begroting voor <jaar>." met wat je moet doen;
@@ -114,7 +117,7 @@ Eén volledig HTML-document voor een telefoon:
 `showChildPots` met `childOwners` (eigenaren zoals bij de pot ingevuld; standaard leeg) en `showSharedPot` met
 `sharedPotId` (standaard nil) en `sharedPotMonths` (hoeveel maanden vooruit, standaard 36; `sharedPotMonthsClamped`
 begrenst op `sharedPotMonthRange` = 12 … 120). De potjes en de spaarpot staan er pas op als er eigenaren of een pot gekozen zijn
-(`includesChildPots`, `includesSharedPot`). Nog te besteden, besteedbaar nu en de uitgaven van de maand staan er
+(`includesChildPots`, `includesSharedPot`). Nog te besteden met de rekensom en de uitgaven van de maand staan er
 altijd op. Ontbrekende sleutels bij het lezen betekenen "aan", geen eigenaren, geen pot en 36 maanden.
 
 `PublishSettings` staat in de tabel `setting` onder `publish.*`:
