@@ -89,7 +89,7 @@ de maand van `day`. Intern is dat één SQL-expressie (`Q.period`).
 | `temporaryLoanOutstanding(db, on:)` | wat er op een dag nog uitstaat van tijdelijk van spaar geleend geld (boekingen met `temporaryLoan`) |
 | `temporaryLoanEntries(db)` | de gemarkeerde boekingen, nieuwste eerst |
 | `yearSummary(db, year:today:)` | `YearSummary`: op de rekening op 1-1, IN, UIT, op de rekening, buffers, besteedbaar, IN/UIT divers en gemiddelden per verstreken maand |
-| `spendableSeries(db, year:today:)` | `[SpendablePoint]` per maandeinde t/m de peildag |
+| `spendableSeries(db, year:today:)` | `[SpendablePoint]` per maandeinde t/m de peildag; het laatste punt is het hoofdgetal (`spendableEndOfMonth`) |
 
 De peildag (`asOf`) is vandaag in het lopende jaar en 31-12 voor een voorbij jaar. De simulatie is alleen gevuld
 als vandaag in het gevraagde jaar valt.
@@ -145,7 +145,9 @@ nog open startbedrag) staat er een `ReturningTag` (`id`, `name`, `amount`) in `S
 
 `spendable` = `balance` − `antiRood` − `tijdelijkAntiRood` + `returningTotal`, en dus telt het ook mee in
 `spendableEndOfMonth`, het jaaroverzicht van het lopende jaar en de telefoonpagina. `spendableSeries` (de trend)
-rekent het niet mee: dat is de stand per maandeinde volgens de boekingen. Het Dashboard toont per tag een regel
+eindigt op de peildag met precies `spendable(db, year:today:).spendableEndOfMonth` (dezelfde functie, dus met
+"Komt nog terug", nog verwacht en open verrekeningen met spaar); de maandeinden daarvoor zijn de stand volgens de
+boekingen (saldo − minimaal − tijdelijk geleend), omdat verrekeningen en tags geen stand per dag kennen. Het Dashboard toont per tag een regel
 "+ Komt nog terug: <tag>" boven "Besteedbaar nu", met één zin uitleg.
 
 ### Samengevatte melding bij onbevestigde verrekeningen

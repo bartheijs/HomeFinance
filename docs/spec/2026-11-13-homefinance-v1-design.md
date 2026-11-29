@@ -202,8 +202,10 @@ telefoonpagina staan in de tabel `setting`, zonder migratie.
   dat potje en loopt mee in de maandelijkse overboeking met spaar.
 - De kolommen `budgetYear.reserveBase`, `budgetYear.tijdelijkAntiRood` en `budgetItem.reducesReserve` bestaan
   nog in het schema maar worden niet meer gebruikt.
-- De trendgrafiek (vrij te besteden per maandeinde, Dashboard › Verloop van het jaar en telefoon) rekent met
-  saldo − minimaal − tijdelijk geleend, zonder "komt nog terug".
+- De trendgrafiek (nog te besteden per maandeinde, Dashboard › Verloop van het jaar en telefoon) eindigt op de
+  peildag met het hoofdgetal, met dezelfde berekening (`Insight.spendable`, dus met "komt nog terug", nog verwacht
+  en open overboekingen met spaar). De maandeinden daarvoor zijn saldo − minimaal − tijdelijk geleend: verrekeningen
+  en tags hebben geen stand per dag, dus "komt nog terug" is voor een voorbije maand niet terug te rekenen.
 
 ### Nog te besteden deze maand (de rekensom)
 Het hoofdgetal van het Dashboard en de telefoon (`Insight.spendable` → `spendableEndOfMonth`). Het Dashboard
@@ -456,7 +458,8 @@ allebei lezen):
   - *Incidentele transacties* (overig deze maand): in, uit en de drie grootste uitgaven. Klik → pagina
     **Incidentele transacties**.
   - *Huidig saldo*: betaal, spaar en totaal; niet aanklikbaar.
-- Link **Verloop van het jaar**: grafieken vrij te besteden per maand en in en uit per maand.
+- Link **Verloop van het jaar**: grafieken nog te besteden per maand (het laatste punt is het grote getal) en in
+  en uit per maand.
 - Vervallen: de knop Maandgrid, de opbouwzin uit stap A, "Vrij te besteden" en de grijze uitlegzin.
 
 ### Vaste posten (achter Periodieke transacties)

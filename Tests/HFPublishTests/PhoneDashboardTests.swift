@@ -24,7 +24,9 @@ private func snapshot(_ fixture: Fixture) throws -> PhoneSnapshot {
         #expect(budget.fixedItems.openCount == 2)
         #expect(budget.fixedItems.lateCount == 1)
         #expect(budget.fixedItems.late == [PhoneSnapshot.LateItem(label: Fixture.trickyItem, plan: eur(-40))])
-        #expect(budget.trend.map(\.spendable) == [eur(3910), eur(5220), eur(3810)])
+        // Het laatste punt van de trend (de peildag) is het hoofdgetal.
+        #expect(budget.trend.map(\.spendable) == [eur(3910), eur(5220), eur(6740)])
+        #expect(budget.trend.last?.spendable == budget.spendableEndOfMonth)
         #expect(s.accounts.map(\.balance) == [eur(4560), eur(985)])
         #expect(s.potGroups.map(\.total) == [eur(200), eur(25)])
         #expect(s.potGroups.map(\.title) == ["Reserveringen", "Sparen"])

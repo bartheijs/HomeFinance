@@ -74,6 +74,8 @@ private struct Family {
         #expect(budget.spendable == eur(3890))
         #expect(budget.spendableEndOfMonth == eur(6820))
         #expect(budget.returning == [PhoneSnapshot.ReturningLine(name: "Tanken <auto>", amount: eur(80))])
+        // De trend eindigt op het hoofdgetal, inclusief wat er bij de tag nog terugkomt.
+        #expect(budget.trend.last?.spendable == eur(6820))
         try family.fixture.db.read { db in
             let spendable = try Insight.spendable(db, year: 2027, today: Fixture.today)
             #expect(budget.spendable == spendable.spendable)

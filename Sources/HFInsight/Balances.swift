@@ -138,11 +138,12 @@ public struct YearSummary: Equatable, Sendable {
     public var buffers: Money { antiRood + tijdelijkAntiRood }
 }
 
-/// Punt in de trend van besteedbaar.
+/// Punt in de trend van nog te besteden (`Insight.spendableSeries`).
 public struct SpendablePoint: Identifiable, Equatable, Sendable {
     public var id: Day { day }
     public let day: Day
     public let balance: Money
+    /// Nog te besteden op dat maandeinde; op het laatste punt (de peildag) gelijk aan het hoofdgetal.
     public let spendable: Money
 }
 
@@ -334,7 +335,11 @@ extension Insight {
                            averageInDivers: Q.average(inD, n), averageUitDivers: Q.average(uitD, n))
     }
 
-    /// Besteedbaar per maandeinde van het jaar t/m de peildag (het laatste punt is de peildag zelf), voor een trendgrafiek.
+    /// Nog te besteden per maandeinde van het jaar t/m de peildag, voor een trendgrafiek. Het laatste punt is de
+    /// peildag zelf en gelijk aan het hoofdgetal: `spendable(db, year:today:).spendableEndOfMonth` (dus met "Komt nog
+    /// terug", nog verwacht en open verrekeningen met spaar). Voor de maandeinden daarvoor is dat niet terug te
+    /// rekenen (verrekeningen en tags kennen geen stand per dag); daar is het saldo − minimaal − tijdelijk geleend,
+    /// de stand volgens de boekingen aan het eind van die maand.
     public static func spendableSeries(_ db: Database, year: Int, today: Day) throws -> [SpendablePoint] {
         let budgetYear = try Q.budgetYear(db, year)
         guard today.year >= year else { return [] }
@@ -342,9 +347,10 @@ extension Insight {
         let days = seriesDays(from: Day(year: year, month: 1, day: 1)!, to: asOf, step: .monthEnd)
         let balances = try balances(db, accountClause: "IN \(Q.betaal)", arguments: [], at: days)
         let borrowed = try days.map { try temporaryLoanOutstanding(db, on: $0) }
+        let main = try spendable(db, year: year, today: today).spendableEndOfMonth
         return days.indices.map {
             SpendablePoint(day: days[$0], balance: balances[$0],
-                           spendable: balances[$0] - budgetYear.antiRood - borrowed[$0])
+                           spendable: $0 == days.count - 1 ? main : balances[$0] - budgetYear.antiRood - borrowed[$0])
         }
     }
 }

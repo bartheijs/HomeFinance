@@ -735,7 +735,13 @@ Drie kleine afwijkingen tussen app en spec, gevonden bij het bijwerken van de sp
    zonder script); de trend heet "Nog te besteden per maand", ook bij Instellingen › Telefoon. De regel "Nog over
    te boeken van spaar" staat nu als "Nog over te boeken met spaar" onder Nog verwacht. Rapporten (niet in de
    zijbalk) is ongemoeid gelaten.
-3. **Trendgrafiek** rekent zonder "Komt nog terug"; gelijk trekken met het hoofdgetal.
+3. ~~**Trendgrafiek** rekent zonder "Komt nog terug"; gelijk trekken met het hoofdgetal.~~ **Klaar (29 november
+   2026):** `Insight.spendableSeries` neemt voor het laatste punt (de peildag) `spendable(...).spendableEndOfMonth`,
+   dus precies het hoofdgetal, op het Dashboard (Verloop van het jaar, nu "Verloop nog te besteden") en op de
+   telefoon. De maandeinden daarvoor blijven saldo − minimaal − tijdelijk geleend: "Komt nog terug" en open
+   verrekeningen zijn voor een voorbije maand niet terug te rekenen. Rapporten gebruikt dezelfde reeks en eindigt nu
+   ook op het hoofdgetal. Tests: `trendEindigtOpHetHoofdgetal` (met een verrekentag die meetelt), `spendableSeries`
+   en de telefoontests.
 
 ## Wens: kwartaal- en jaarinkomsten tellen in de maand van ontvangst (29 november 2026, keuze A; gebouwd)
 

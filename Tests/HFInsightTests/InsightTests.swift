@@ -259,8 +259,15 @@ private let today = Fixture.today
     @Test func spendableSeries() throws {
         let s = try f.db.read { try Insight.spendableSeries($0, year: 2027, today: today) }
         #expect(s.map(\.day) == [d("2027-01-31"), d("2027-02-28"), today])
-        // 31-1: 3760 − 500 = 3260 · 28-2: 4930 − 500 = 4430 · 15-3: 3540 − 500 = 3040
-        #expect(s.map(\.spendable) == [eur(3260), eur(4430), eur(3040)])
+        // 31-1: 3760 − 500 = 3260 · 28-2: 4930 − 500 = 4430 · 15-3 (peildag): het hoofdgetal, nog te besteden
+        // deze maand = 3540 − 500 + nog verwacht = 5635
+        #expect(s.map(\.spendable) == [eur(3260), eur(4430), eur(5635)])
+        let main = try f.db.read { try Insight.spendable($0, year: 2027, today: today) }.spendableEndOfMonth
+        #expect(s.last?.spendable == main)
+        // Een voorbij jaar eindigt op 31-12 met de stand volgens de boekingen.
+        let past = try f.db.read { try Insight.spendableSeries($0, year: 2027, today: d("2028-02-01")) }
+        #expect(past.last?.day == d("2027-12-31"))
+        #expect(past.last?.spendable == (try f.db.read { try Insight.spendable($0, year: 2027, today: d("2028-02-01")) }).spendable)
     }
 }
 

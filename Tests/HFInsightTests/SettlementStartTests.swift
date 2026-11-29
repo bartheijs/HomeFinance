@@ -58,6 +58,20 @@ import Testing
         #expect(try f.db.read { try Insight.spendable($0, year: 2027, today: today) }.spendable == eur(3040))
     }
 
+    /// Het laatste punt van de trendgrafiek is het hoofdgetal, ook met een verrekentag die meetelt.
+    @Test func trendEindigtOpHetHoofdgetal() throws {
+        try setCounts(true)
+        let (series, main) = try f.db.read { db in
+            (try Insight.spendableSeries(db, year: 2027, today: today),
+             try Insight.spendable(db, year: 2027, today: today).spendableEndOfMonth)
+        }
+        #expect(main == eur(5790))   // inclusief 155,00 die nog terugkomt bij tanken
+        #expect(series.last?.day == today)
+        #expect(series.last?.spendable == main)
+        // De maandeinden ervoor blijven de stand volgens de boekingen (31-1: 3260, 28-2: 4430).
+        #expect(series.dropLast().map(\.spendable) == [eur(3260), eur(4430)])
+    }
+
     @Test func kerncijfers() throws {
         var v = try f.db.read { try Insight.keyFigures($0, today: today).values }
         let k = "tag.\(String(format: "%04lld", f.tagTanken))"

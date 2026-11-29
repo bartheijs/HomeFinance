@@ -40,7 +40,7 @@ app geeft de opties uit de instellingen mee.
 | `budget.breakdown` | de rekensom onder het hoofdgetal, dezelfde als op het Dashboard (regels, verwachte posten, uitkomst) | `SpendableBreakdown(spendable)` |
 | `budget.month` | `expenses` en `planExpenses` (beide negatief) en `percent` (nil zonder plan) | `dashboard` |
 | `budget.fixedItems` | `paidCount`, `openCount`, `lateCount` en `late` (naam en planbedrag) | `fixedItemsStatus` |
-| `budget.trend` | besteedbaar per maandeinde t/m vandaag | `spendableSeries` |
+| `budget.trend` | nog te besteden per maandeinde t/m vandaag; het laatste punt is gelijk aan `spendableEndOfMonth` | `spendableSeries` |
 | `accounts` | naam, soort en saldo van de rekeningen die niet gearchiveerd zijn | `dashboard` |
 | `potGroups` | per soort (`Reserveringen`, `Sparen`) het totaal en de potten | `potOverview` |
 | `unallocated` | saldo op spaar zonder pot | `potOverview` |
