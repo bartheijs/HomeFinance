@@ -57,21 +57,10 @@ final class PhonePDFRenderer: NSObject, WKNavigationDelegate {
         }
     }
 
-    static func pdf(html: String) async throws -> Data {
+    static func pdf(html: String, timeout: TimeInterval = 15) async throws -> Data {
         try await withCheckedThrowingContinuation { continuation in
-            render(html: html) { continuation.resume(with: $0) }
+            render(html: html, timeout: timeout) { continuation.resume(with: $0) }
         }
-    }
-
-    /// Voor bij afsluiten: wacht (met draaiende run loop) tot de PDF klaar is, hooguit `timeout` seconden.
-    static func pdfBlocking(html: String, timeout: TimeInterval = 2) -> Data? {
-        var result: Result<Data, Error>?
-        render(html: html, timeout: timeout) { result = $0 }
-        let deadline = Date().addingTimeInterval(timeout + 0.5)
-        while result == nil, Date() < deadline {
-            RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.02))
-        }
-        return try? result?.get()
     }
 
     /// Laadt de pagina in een webweergave buiten beeld. De renderer blijft in `active` tot de aanroeper hem

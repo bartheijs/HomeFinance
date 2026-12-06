@@ -70,7 +70,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-    func applicationWillTerminate(_ notification: Notification) {
-        MainActor.assumeIsolated { model?.onQuit() }
+    /// Is er afsluitwerk (back-up, telefoonoverzicht), dan wacht het afsluiten daarop met een klein venster
+    /// (`QuitCoordinator`); anders sluit de app direct.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        MainActor.assumeIsolated { QuitCoordinator.shared.shouldTerminate(model: model) }
     }
 }

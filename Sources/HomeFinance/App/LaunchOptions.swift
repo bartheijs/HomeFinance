@@ -10,6 +10,9 @@ import HFCore
 ///   als dat bestand nog leeg is. Ook dan draait de app als testdatabase (geen back-up, geen telefoondashboard).
 /// - `--zelftest <logbestand>`: opent het echte venster, loopt alle schermen langs en sluit af (zie `SelfTest`).
 /// - `--kerncijfers <uitvoer.json>`: schrijft de kerncijfers zonder venster (zie `KeyFiguresCommand`).
+/// - `--afsluitwerk`: alleen met `--database`: voert bij afsluiten toch de back-up en het telefoonoverzicht uit,
+///   met de mappen die in dat testbestand staan. Om het afsluitvenster te testen; zet die mappen dus op een
+///   tijdelijke plek.
 /// - `--dag <jjjj-mm-dd>`: peildag voor de kerncijfers en de voorbeelddata; standaard vandaag.
 enum LaunchOptions {
     static let arguments = CommandLine.arguments
@@ -29,6 +32,8 @@ enum LaunchOptions {
     static let selfTestLogURL: URL? = fileURL(after: "--zelftest")
     static let keyFiguresURL: URL? = fileURL(after: "--kerncijfers")
     static let dayText: String? = value(after: "--dag")
+    /// Afsluitwerk ook met een testbestand (zie `--afsluitwerk`). Zonder `--database` doet dit niets.
+    static let allowQuitWork = databaseURL != nil && arguments.contains("--afsluitwerk")
 
     /// Een test- of voorbeeldbestand in plaats van de eigen administratie.
     static var isTestRun: Bool { databaseURL != nil || useDemo }

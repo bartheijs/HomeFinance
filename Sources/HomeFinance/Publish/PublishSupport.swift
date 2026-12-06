@@ -6,7 +6,7 @@ import HFBackup
 import HFPublish
 
 /// Schrijft het dashboard voor de telefoon als bestand naar een cloudmap.
-/// De app roept `schedule` aan na elke wijziging in de database en `publishNow` bij afsluiten.
+/// De app roept `schedule` aan na elke wijziging in de database en `publishOnQuit` bij afsluiten.
 ///
 /// Twee bestanden met dezelfde pagina: HTML (voor de app Bestanden) en PDF (voor apps die geen HTML tonen).
 /// Fouten komen nooit als melding in beeld; de laatste fout staat bij Instellingen › Telefoon.
@@ -57,21 +57,29 @@ enum PublishSupport {
         }
     }
 
-    /// Schrijft direct een nieuwe versie, als de gebruiker dit aan heeft staan. Voor bij afsluiten: wacht tot
-    /// het klaar is (de PDF hooguit een paar seconden).
-    static func publishNow(_ model: AppModel) {
+    /// Schrijft direct een nieuwe versie, als de gebruiker dit aan heeft staan en er iets veranderd is. Voor bij
+    /// afsluiten (`QuitCoordinator`): berekenen en schrijven gebeuren buiten de hoofdthread; de PDF wordt op de
+    /// hoofdthread gemaakt, maar zonder te blokkeren. Fouten komen niet in beeld, alleen bij Instellingen › Telefoon.
+    static func publishOnQuit(_ model: AppModel) async {
         guard !model.isDemo, !model.isSnapshot else { return }
         pending?.cancel()
         pending = nil
-        let db = model.db
-        guard let prepared = try? prepare(db, today: model.today), prepared.settings.enabled,
-              let folder = prepared.settings.folderURL, !isUpToDate(prepared, in: folder) else { return }
-        let pdf = PhonePDFRenderer.pdfBlocking(html: prepared.html)
-        do {
-            try write(html: prepared.html, pdf: pdf, to: folder)
-            try? db.write { try PublishSettings.recordSuccess($0, at: prepared.snapshot.generatedAt) }
-        } catch {
-            try? db.write { try PublishSettings.recordFailure($0, message: message(for: error, folder: folder)) }
+        let db = model.db, today = model.today
+        guard let prepared = try? await Task.detached(priority: .userInitiated, operation: { try prepare(db, today: today) }).value,
+              prepared.settings.enabled, let folder = prepared.settings.folderURL,
+              !isUpToDate(prepared, in: folder) else { return }
+        let pdf = try? await PhonePDFRenderer.pdf(html: prepared.html, timeout: 10)
+        let failure: String? = await Task.detached(priority: .userInitiated) {
+            do {
+                try write(html: prepared.html, pdf: pdf, to: folder)
+                try? db.write { try PublishSettings.recordSuccess($0, at: prepared.snapshot.generatedAt) }
+                return nil
+            } catch {
+                return message(for: error, folder: folder)
+            }
+        }.value
+        if let failure {
+            _ = await Task.detached { try? db.write { try PublishSettings.recordFailure($0, message: failure) } }.value
         }
     }
 

@@ -2,6 +2,8 @@ import SwiftUI
 import GRDB
 import HFCore
 import HFBudget
+import HFBackup
+import HFPublish
 import os
 
 /// De schermen in de zijbalk, in de volgorde van de zijbalk (zie `SidebarGroup.all`).
@@ -279,9 +281,26 @@ final class AppModel {
         }
     }
 
-    func onQuit() {
-        guard !isDemo, !isTestDatabase else { return }
-        BackupSupport.backupOnQuitIfWanted(db: db)
-        PublishSupport.publishNow(self)
+    /// Wat er bij afsluiten nog moet gebeuren, voor het afsluitvenster (`QuitCoordinator`). Niets met voorbeelddata
+    /// of een testbestand (behalve met `--afsluitwerk`, om het afsluitvenster te testen).
+    var quitWork: QuitWork {
+        guard !isDemo, !isSnapshot, !isTestDatabase || LaunchOptions.allowQuitWork else { return QuitWork() }
+        return read(QuitWork()) { database in
+            let backup = try BackupSettings.load(database).autoBackupOnQuit
+            let publish = try PublishSettings.load(database)
+            return QuitWork(backup: backup, phone: publish.enabled && publish.folderURL != nil)
+        }
+    }
+
+    /// Voert het afsluitwerk uit: eerst de back-up (buiten de hoofdthread), dan het telefoonoverzicht.
+    /// Hetzelfde werk als vroeger in `applicationWillTerminate`; fouten blijven stil.
+    func runQuitWork(_ work: QuitWork) async {
+        let db = db
+        if work.backup {
+            await Task.detached(priority: .userInitiated) { BackupSupport.backupOnQuitIfWanted(db: db) }.value
+        }
+        if work.phone {
+            await PublishSupport.publishOnQuit(self)
+        }
     }
 }

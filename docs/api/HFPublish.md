@@ -155,7 +155,7 @@ eerste spaarpot zonder eigenaar. De voorbeelddata heeft geen vaste stortingen, d
 
 - `schedule(model)` na elke wijziging in de database: tien seconden na de laatste wijziging wordt er buiten de
   hoofdthread gelezen en geschreven. Alleen als het aan staat en niet met voorbeelddata.
-- `publishNow(model)` bij afsluiten; wacht tot het klaar is.
+- `publishOnQuit(model)` (async) bij afsluiten, vanuit het afsluitvenster (`QuitCoordinator`); blokkeert de hoofdthread niet.
 - `publish(model, force:)` voor de knop "Nu bijwerken"; `preview(model)` schrijft naar een tijdelijke map en
   opent de pagina in de browser (werkt ook met voorbeelddata).
 - Twee bestanden in de gekozen map: `HomeFinance vandaag.html` en `HomeFinance vandaag.pdf`. Elk bestand komt
