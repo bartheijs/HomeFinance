@@ -76,6 +76,7 @@ de maand van `day`. Intern is dat één SQL-expressie (`Q.period`).
 | Functie | Geeft |
 |---|---|
 | `balance(db, accountId:on:)` | saldo = beginsaldo + boekingen t/m die dag |
+| `awaitingBank(db, accountId:through:)` | som van de verrekeningsboekingen t/m die dag die al bij het afvinken geboekt zijn maar nog geen bankregel hebben ("afgevinkt, wacht op de bank"); de bank kent dat deel nog niet |
 | `checkingBalance(db, on:)` | saldo van alle betaalrekeningen samen |
 | `accountOverview(db, today:)` | `[AccountOverview]`: saldo, laatste afstemming met verschil, aantal `nieuw`, aantal nog na te kijken, laatste import |
 | `balanceSeries(db, accountId:from:to:step:)` | `[BalancePoint]` per dag (`.daily`) of per maandeinde (`.monthEnd`) |
@@ -202,6 +203,8 @@ de spaarrekening en de tegenboeking op de betaalrekening. Banktransacties worden
 - `SavingsTransferDetail`: `isDone`, `bookings` (alle verrekeningsboekingen), `potEntries` (die op de spaarrekening),
   `potMutationsBooked`, `checkingBankConfirmed`, `savingsBankConfirmed` en `bankConfirmed` (beide kanten; bij netto
   nul altijd waar). `entries` bevat alleen de gemarkeerde boekingen, niet de verrekeningsboekingen.
+- `EntryRow.awaitsBank`: verrekeningsboeking zonder bankregel. De app toont dan "Afgevinkt, wacht op de bank" in
+  plaats van "Overig · handinvoer". Wordt false zodra de import de bankregel aanhangt.
 - `PotSummary.pendingSettlement` telt alleen gemarkeerde boekingen die nog niet in een afgevinkte verrekening
   zitten: open, of in een verrekening die nog niet is afgevinkt.
 - `AttentionItem.unconfirmedSettlement(amount:day:)`: een afgevinkte verrekening (netto niet nul) waar
@@ -534,8 +537,10 @@ print(balance.plan.surplus, balance.hasScenario ? balance.scenario.surplus : nil
   `openSettlement(tagId:tagName:amount:count:)` per tag waarvoor nog iets terug te storten is;
   en sinds de UX-feedback (herstelronde 1): `fixedItemsLate(labels:)` (vaste posten later dan normaal),
   `potGoalsBehind(names:)` (spaardoel `tekort` of `verlopen`), `bufferNotReached(shortfall:)` (nog te besteden
-  negatief), `importBalanceDiffers(accountId:accountName:bank:app:day:)` (eindsaldo laatste bankbestand ≠ saldo
-  volgens de app op die dag; alleen als er op die rekening niets meer wacht), `importOld(accountId:accountName:daysAgo:)`
+  negatief), `importBalanceDiffers(accountId:accountName:bank:app:day:awaitingBank:)` (eindsaldo laatste bankbestand ≠ saldo
+  volgens de app op die dag; alleen als er op die rekening niets meer wacht; afgevinkte verrekeningen zonder
+  bankregel (`awaitingBank`) tellen als verklaard: is het verschil daarmee nul, dan geen melding, anders noemt de
+  melding het onverklaarde deel, ook als `unexplainedDifference`), `importOld(accountId:accountName:daysAgo:)`
   (laatste bankbestand ouder dan `Insight.importMaxAgeDays` = 14 dagen) en
   `largeExpenseComing(itemId:label:amount:expectedDay:)` (open uitgave van een post die niet elke maand komt, vanaf
   `Insight.largeExpenseThreshold` = € 250). **Nieuwe `case`s: een uitputtende `switch` moet ze afhandelen.**

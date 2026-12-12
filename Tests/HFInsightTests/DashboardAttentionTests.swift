@@ -38,7 +38,7 @@ import Testing
         #expect(!(try dashboard()).attention.contains { if case .importBalanceDiffers = $0 { return true }; return false })
         try f.db.write { try $0.execute(sql: "UPDATE bankTransaction SET status = 'overgeslagen' WHERE status = 'nieuw'") }
         let found = try dashboard().attention.first { if case .importBalanceDiffers = $0 { return true }; return false }
-        guard case .importBalanceDiffers(let id, _, let bank, let app, let day)? = found else {
+        guard case .importBalanceDiffers(let id, _, let bank, let app, let day, _)? = found else {
             Issue.record("geen melding over het saldo na de import"); return
         }
         #expect(id == f.betaal)

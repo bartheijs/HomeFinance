@@ -1259,6 +1259,14 @@ enum TransactionsFormat {
     static let settleHelp = "Bij een uitgave komt het bedrag uit het potje op de spaarrekening, bij een bijschrijving gaat het naar het potje. Het saldo maak je later in één keer over bij Nog overboeken."
     /// Uitleg van één zin bij "Hoort bij maand" (UX-stap C3), grijs onder de keuze.
     static let periodExplanation = "Deze boeking telt mee in een andere maand dan de datum, bijvoorbeeld loon dat op de 25e binnenkomt voor de maand erna."
+    /// Onderregel van een verrekeningsboeking die al geboekt is bij het afvinken, maar nog niet aan een bankregel
+    /// hangt (`EntryRow.awaitsBank`). Op de spaarrekening blijft het potje ervoor staan.
+    static func awaitingBankSubtitle(_ row: EntryRow) -> String {
+        let text = "Afgevinkt, wacht op de bank"
+        guard row.accountKind == .spaar, let pot = row.potName else { return text }
+        return "Potje \(pot) · afgevinkt, wacht op de bank"
+    }
+    static let awaitingBankHelp = "Deze boeking staat er al omdat je de overboeking met spaar bij Nog overboeken hebt afgevinkt. Bij de volgende import koppelt de app hem aan de echte overboeking; dan verdwijnt dit label. Tot dan telt het verschil met het saldo van de bank als verklaard."
     static let periodHelp = "Voor iets dat eind van de maand is betaald maar bij de volgende maand hoort. Het saldo van je rekening verandert er niet door."
 
     /// "yyyy-MM" voor de maand vóór (−1), van (0) of na (+1) de datum; nil voor de maand van de datum zelf.

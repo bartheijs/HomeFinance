@@ -213,7 +213,7 @@ struct GridCellPopover: View {
 
     private func detail(_ entry: EntryRow) -> String {
         var parts = [entry.accountName]
-        if entry.bank == nil { parts.append("handinvoer") }
+        if entry.awaitsBank { parts.append("afgevinkt, wacht op de bank") } else if entry.bank == nil { parts.append("handinvoer") }
         if !entry.tags.isEmpty { parts.append(entry.tags.map(\.name).joined(separator: ", ")) }
         if !entry.reviewed { parts.append("nog niet gecontroleerd") }
         return parts.joined(separator: " · ")

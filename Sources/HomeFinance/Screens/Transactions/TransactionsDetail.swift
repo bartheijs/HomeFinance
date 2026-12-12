@@ -327,6 +327,15 @@ private struct TransactionsSingleDetail: View {
             Label("Hoort bij een overboeking met spaar; ongedaan maken doe je bij Nog overboeken", systemImage: "arrow.triangle.swap")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
+            if row?.awaitsBank == true {
+                VStack(alignment: .leading, spacing: 3) {
+                    Label("Afgevinkt, wacht op de bank", systemImage: "clock")
+                        .font(.callout.weight(.medium)).foregroundStyle(Theme.info)
+                    Text("Je hebt deze overboeking bij Nog overboeken afgevinkt, maar hij staat nog niet in een bankbestand. Bij de volgende import koppelt de app hem aan de echte overboeking; er komt dan geen boeking bij. Tot die tijd telt het verschil met het saldo van de bank als verklaard.")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             if let pot = row?.potName {
                 Text("Potje \(pot)").font(.callout).foregroundStyle(.secondary)
             }

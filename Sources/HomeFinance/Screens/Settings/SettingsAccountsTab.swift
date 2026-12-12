@@ -257,6 +257,11 @@ struct SettingsAccountCard: View {
             }
             Text("Berekend saldo op \(Day(date: reconcileDay).short(withYear: true)): \(calculated.formatted())")
                 .font(.callout).monospacedDigit().foregroundStyle(.secondary)
+            if !awaitingBank.isZero {
+                Text("Waarvan \(awaitingBank.formatted()) afgevinkt bij Nog overboeken en nog niet in een bankbestand gezien. Staat die overboeking nog niet bij je bank, dan hoort het banksaldo \((calculated - awaitingBank).formatted()) te zijn.")
+                    .font(.callout).monospacedDigit().foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let last = history.first {
                 SettingsReconcileResult(last: last)
                 if history.count > 1 { historyList }
@@ -271,6 +276,13 @@ struct SettingsAccountCard: View {
         guard let id = account.id else { return .zero }
         let day = Day(date: reconcileDay)
         return model.read(.zero) { try BalanceService.balance($0, accountId: id, on: day) }
+    }
+
+    /// Afgevinkte verrekeningen t/m de gekozen dag die nog op hun bankregel wachten (deel van `calculated`).
+    private var awaitingBank: Money {
+        guard let id = account.id else { return .zero }
+        let day = Day(date: reconcileDay)
+        return model.read(.zero) { try BalanceService.awaitingBank($0, accountId: id, through: day) }
     }
 
     private var historyList: some View {

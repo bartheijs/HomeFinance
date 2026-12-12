@@ -160,6 +160,19 @@ extension Insight {
         return m
     }
 
+    /// Som van de verrekeningsboekingen op een rekening t/m `day` die bij het afvinken van een verrekening met
+    /// spaar al geboekt zijn, maar nog niet aan een bankregel hangen ("afgevinkt, wacht op de bank"). Dat deel
+    /// van het saldo kent de bank nog niet; een verschil met het banksaldo ter grootte van dit bedrag is dus
+    /// verklaard. Na het aanhangen van de bankregel telt de boeking hier niet meer mee.
+    public static func awaitingBank(_ db: Database, accountId: Int64, through day: Day) throws -> Money {
+        let markers = try TransferMarkers(db)
+        guard !markers.entryTransfer.isEmpty else { return .zero }
+        return try Money.fetchOne(db, sql: """
+            SELECT COALESCE(SUM(e.amount), 0) FROM entry e
+            WHERE \(markers.clause) AND e.accountId = ? AND e.bankTransactionId IS NULL AND e.day <= ?
+            """, arguments: [accountId, day]) ?? .zero
+    }
+
     /// Saldo van alle betaalrekeningen samen op een dag.
     public static func checkingBalance(_ db: Database, on day: Day) throws -> Money {
         try Money.fetchOne(db, sql: """

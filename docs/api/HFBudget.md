@@ -438,6 +438,7 @@ de ene tag ook voor de andere niet meer open.
 | `balance(db, accountId:, on:) -> Money` | Beginsaldo + boekingen t/m de dag. |
 | `reconcile(db, accountId:, day:, actualBalance:) -> Reconciliation` | Legt de controle vast; `.difference` = berekend − werkelijk. |
 | `history(db, accountId:) -> [Reconciliation]` | Eerdere controles, nieuwste eerst. |
+| `awaitingBank(db, accountId:, through:) -> Money` | Som van de verrekeningsboekingen t/m de dag die bij het afvinken al geboekt zijn maar nog geen bankregel hebben. |
 | `importCheck(db, batchId:) -> ImportCheck` | Controle na import (spec Import stap 7). |
 | `autoReconcile(db, batchId:) -> Reconciliation?` | Legt een afstemming vast als de import helemaal verwerkt is en het berekende saldo op de laatste dag gelijk is aan het eindsaldo van het bestand. Anders `nil`; ook `nil` als die rekening op die dag al een afstemming heeft (idempotent). |
 | `autoReconcileAll(db, accountId:) -> [Reconciliation]` | `autoReconcile` voor de imports van een rekening, nieuwste eerst (op laatste dag); stopt bij de eerste die al afgestemd is. Geeft de nieuwe afstemmingen terug. |
@@ -445,10 +446,13 @@ de ene tag ook voor de andere niet meer open.
 **Automatisch afstemmen.** `day` van de afstemming is de laatste dag van de import, `actualBalance` het
 eindsaldo van het bestand en `calculatedBalance` het berekende saldo; het verschil is dus altijd € 0,00. Een
 handmatige afstemming op dezelfde dag telt ook als afgestemd. De app roept `autoReconcileAll` stil aan bij het
-openen van de database en na elke boek-, oversla- of aanhangactie.
+openen van de database en na elke boek-, oversla- of aanhangactie. Wacht er op de laatste dag nog een afgevinkte
+verrekening op haar bankregel (`ImportCheck.awaitingBank` niet nul), dan legt `autoReconcile` niets vast; na het
+aanhangen wel. Handmatig afstemmen (`reconcile`) blijft het volledige berekende saldo gebruiken; het scherm
+Afstemmen noemt dan het afgevinkte bedrag dat nog niet bij de bank staat.
 
 `ImportCheck`: `newCount`, `processedCount`, `skippedCount`, `allHandled`, `closingBalance`,
-`calculatedBalance`, `difference`, `openUpToLastDay`, `skippedUpToLastDay`, `balanceIsMeaningful`,
+`calculatedBalance`, `awaitingBank`, `difference` (berekend − `awaitingBank` − eindsaldo: het onverklaarde deel), `openUpToLastDay`, `skippedUpToLastDay`, `balanceIsMeaningful`,
 `balanceMatches` (`nil` = nog niet te zeggen) en `summary` (Nederlandse tekst). De saldovergelijking heeft
 alleen betekenis als het bestand een eindsaldo heeft en alle transacties van de rekening t/m de laatste dag
 geboekt zijn. Overgeslagen transacties tellen niet mee in het saldo en geven dus een verschil, tenzij er een

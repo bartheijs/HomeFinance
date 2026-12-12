@@ -123,6 +123,13 @@ private struct TransactionsFeedRow: View {
     @ViewBuilder private var subtitle: some View {
         if let p = item.pending {
             suggestionButton(p)
+        } else if let row = item.entry, row.awaitsBank {
+            // Afgevinkt bij Nog overboeken, nog niet in een bankbestand gezien: zeg waarom de boeking er al staat.
+            Label(TransactionsFormat.awaitingBankSubtitle(row), systemImage: "clock")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .help(TransactionsFormat.awaitingBankHelp)
         } else if let row = item.entry {
             Text(entrySubtitle(row))
                 .font(.caption)

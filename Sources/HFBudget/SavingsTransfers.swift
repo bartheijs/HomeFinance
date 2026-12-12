@@ -388,6 +388,13 @@ public enum SavingsTransferService {
         return try Entry.fetchAll(db, sql: "SELECT * FROM entry WHERE id IN (\(Check.idList(ids))) ORDER BY id")
     }
 
+    /// De id's van alle boekingen die het afvinken van verrekeningen heeft gemaakt.
+    static func bookedEntryIds(_ db: Database) throws -> [Int64] {
+        try String.fetchAll(db, sql: "SELECT value FROM setting WHERE key LIKE ?",
+                            arguments: ["\(settingPrefix)%\(settingSuffix)"])
+            .flatMap { $0.split(separator: ",").compactMap { Int64($0.trimmingCharacters(in: .whitespaces)) } }
+    }
+
     /// Hoort een van deze boekingen (SQL-voorwaarde op `entry`) bij het afvinken van een verrekening?
     static func ownsEntries(_ db: Database, where condition: String, arguments: StatementArguments) throws -> Bool {
         let values = try String.fetchAll(db, sql: "SELECT value FROM setting WHERE key LIKE ?",

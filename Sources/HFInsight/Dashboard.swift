@@ -35,8 +35,11 @@ public enum AttentionItem: Equatable, Sendable {
     /// Nog te besteden deze maand is negatief: het minimum op de betaalrekening wordt niet gehaald. `shortfall` is
     /// het tekort (positief).
     case bufferNotReached(shortfall: Money)
-    /// Het eindsaldo van het laatste bankbestand is niet gelijk aan het saldo volgens de app op die dag.
-    case importBalanceDiffers(accountId: Int64, accountName: String, bank: Money, app: Money, day: Day)
+    /// Het eindsaldo van het laatste bankbestand is niet gelijk aan het saldo volgens de app op die dag, ook niet
+    /// als je de afgevinkte verrekeningen meetelt die nog op de bank wachten. `app` is het volledige saldo,
+    /// `awaitingBank` het deel dat al verklaard is (`Insight.awaitingBank`); `unexplained` is de rest.
+    case importBalanceDiffers(accountId: Int64, accountName: String, bank: Money, app: Money, day: Day,
+                              awaitingBank: Money = .zero)
     /// Het laatste bankbestand van een rekening is meer dan `importMaxAgeDays` dagen geleden ingelezen.
     case importOld(accountId: Int64, accountName: String, daysAgo: Int)
     /// Een grote uitgave die niet elke maand komt, wordt later deze maand verwacht (`amount` zonder teken).
@@ -82,12 +85,26 @@ public enum AttentionItem: Equatable, Sendable {
                 : "Potjes onder nul binnen een jaar: \(names.joined(separator: ", "))."
         case .bufferNotReached(let shortfall):
             return "Het minimum op je betaalrekening haal je deze maand niet: \(shortfall.formatted()) tekort."
-        case .importBalanceDiffers(_, let name, let bank, let app, let day):
-            return "\(name): saldo volgens de bank op \(day.dutch) is \(bank.formatted()), volgens de app \(app.formatted())."
+        case .importBalanceDiffers(_, let name, let bank, let app, let day, let awaiting):
+            if awaiting.isZero {
+                return "\(name): saldo volgens de bank op \(day.dutch) is \(bank.formatted()), volgens de app \(app.formatted())."
+            }
+            return "\(name): saldo volgens de bank op \(day.dutch) is \(bank.formatted()), volgens de app "
+                + "\(app.formatted()) waarvan \(awaiting.formatted()) afgevinkt en nog niet bij de bank. "
+                + "Onverklaard verschil: \((app - awaiting - bank).formatted(alwaysSign: true))."
         case .importOld(_, let name, let days):
             return "\(name): laatste bankbestand \(days) dagen geleden ingelezen."
         case .largeExpenseComing(_, let label, let amount, let day):
             return "Grote uitgave op komst: \(label) \(amount.formatted())" + (day.map { ", rond de \($0)e." } ?? ".")
+        }
+    }
+
+    /// Bij `importBalanceDiffers`: het deel van het verschil (app − bank) dat niet door afgevinkte verrekeningen
+    /// zonder bankregel verklaard wordt. Nil bij andere meldingen.
+    public var unexplainedDifference: Money? {
+        switch self {
+        case .importBalanceDiffers(_, _, let bank, let app, _, let awaiting): return app - awaiting - bank
+        default: return nil
         }
     }
 }
@@ -214,9 +231,13 @@ extension Insight {
             }
             // Zolang er nog banktransacties wachten, kan het saldo niet kloppen; dat meldt "nog geboekt worden" al.
             if a.newBankTransactionCount == 0, let last = a.lastImport, let bank = last.closingBalance, let day = last.lastDay {
+                // Afgevinkte verrekeningen zonder bankregel staan al in de app maar nog niet bij de bank: dat deel
+                // van het verschil is verklaard. Alleen een onverklaard rest geeft een melding.
                 let app = try balance(db, accountId: a.id, on: day)
-                if app != bank {
-                    attention.append(.importBalanceDiffers(accountId: a.id, accountName: a.name, bank: bank, app: app, day: day))
+                let awaiting = try awaitingBank(db, accountId: a.id, through: day)
+                if app - awaiting != bank {
+                    attention.append(.importBalanceDiffers(accountId: a.id, accountName: a.name, bank: bank, app: app,
+                                                           day: day, awaitingBank: awaiting))
                 }
             }
             if let last = a.lastImport {

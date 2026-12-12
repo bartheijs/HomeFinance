@@ -23,13 +23,17 @@ public struct ImportCheck: Equatable, Sendable {
     public var openUpToLastDay: Int
     /// Overgeslagen transacties van de rekening t/m `lastDay`; die tellen niet mee in het berekende saldo.
     public var skippedUpToLastDay: Int
+    /// Deel van `calculatedBalance` dat bestaat uit afgevinkte verrekeningen met spaar die nog niet aan een
+    /// bankregel hangen (`BalanceService.awaitingBank`). Dat kent de bank nog niet: het verklaart een verschil.
+    public var awaitingBank: Money = .zero
 
     /// Elke regel van deze import is verwerkt of overgeslagen.
     public var allHandled: Bool { newCount == 0 }
-    /// Berekend − eindsaldo van het bestand; nil als een van beide ontbreekt.
+    /// Berekend − afgevinkt en nog niet bij de bank − eindsaldo van het bestand: het onverklaarde verschil.
+    /// Nil als het berekende saldo of het eindsaldo ontbreekt.
     public var difference: Money? {
         guard let calculatedBalance, let closingBalance else { return nil }
-        return calculatedBalance - closingBalance
+        return calculatedBalance - awaitingBank - closingBalance
     }
     /// De saldovergelijking zegt alleen iets als er een eindsaldo is en alles t/m `lastDay` geboekt is.
     public var balanceIsMeaningful: Bool { difference != nil && openUpToLastDay == 0 }
@@ -48,10 +52,18 @@ public struct ImportCheck: Equatable, Sendable {
             lines.append("Het saldo is nog niet te controleren: \(openUpToLastDay) transactie(s) t/m "
                 + "\(lastDay?.dutch ?? "de laatste dag") zijn nog niet geboekt.")
         } else if let difference, difference.isZero {
-            lines.append("Het berekende saldo is gelijk aan het eindsaldo van het bestand (\(closingBalance!.formatted())).")
+            lines.append(awaitingBank.isZero
+                ? "Het berekende saldo is gelijk aan het eindsaldo van het bestand (\(closingBalance!.formatted()))."
+                : "Het berekende saldo sluit met het eindsaldo van het bestand (\(closingBalance!.formatted())) als je "
+                    + "de afgevinkte overboeking met spaar van \(awaitingBank.magnitude.formatted()) meetelt; die staat nog niet bij de bank.")
         } else if let difference {
             var line = "Het berekende saldo (\(calculatedBalance!.formatted())) wijkt \(difference.formatted(alwaysSign: true)) "
                 + "af van het eindsaldo van het bestand (\(closingBalance!.formatted()))."
+            if !awaitingBank.isZero {
+                line = "Het berekende saldo (\(calculatedBalance!.formatted()), waarvan \(awaitingBank.formatted()) afgevinkt "
+                    + "en nog niet bij de bank) wijkt \(difference.formatted(alwaysSign: true)) af van het eindsaldo van "
+                    + "het bestand (\(closingBalance!.formatted()))."
+            }
             if skippedUpToLastDay > 0 {
                 line += " Er zijn \(skippedUpToLastDay) overgeslagen transactie(s); die tellen niet mee in het saldo."
             }
@@ -70,6 +82,17 @@ public enum BalanceService {
             SELECT COALESCE(SUM(amount), 0) FROM entry WHERE accountId = ? AND day <= ?
             """, arguments: [accountId, day]) ?? .zero
         return account.openingBalance + sum
+    }
+
+    /// Som van de verrekeningsboekingen op een rekening t/m `day` die bij het afvinken van een verrekening met
+    /// spaar al geboekt zijn maar nog niet aan een bankregel hangen ("afgevinkt, wacht op de bank").
+    public static func awaitingBank(_ db: Database, accountId: Int64, through day: Day) throws -> Money {
+        let ids = try SavingsTransferService.bookedEntryIds(db)
+        guard !ids.isEmpty else { return .zero }
+        return try Money.fetchOne(db, sql: """
+            SELECT COALESCE(SUM(amount), 0) FROM entry
+            WHERE id IN (\(Check.idList(ids))) AND accountId = ? AND bankTransactionId IS NULL AND day <= ?
+            """, arguments: [accountId, day]) ?? .zero
     }
 
     /// Legt een afstemming vast: berekend saldo tegen het werkelijke banksaldo.
@@ -102,7 +125,9 @@ public enum BalanceService {
     public static func autoReconcile(_ db: Database, batchId: Int64) throws -> Reconciliation? {
         try atomic(db) {
             let check = try importCheck(db, batchId: batchId)
-            guard check.balanceIsMeaningful, check.balanceMatches == true,
+            // Wacht er nog een afgevinkte verrekening op de bank, dan sluit het saldo alleen met die uitleg: niet
+            // automatisch vastleggen. Na het aanhangen van de bankregel lukt het wel (`autoReconcileAll`).
+            guard check.balanceIsMeaningful, check.balanceMatches == true, check.awaitingBank.isZero,
                   let day = check.lastDay, let closing = check.closingBalance else { return nil }
             guard try !isReconciled(db, accountId: check.accountId, day: day) else { return nil }
             return try reconcile(db, accountId: check.accountId, day: day, actualBalance: closing)
@@ -154,6 +179,7 @@ public enum BalanceService {
                     """, arguments: [batch.accountId, status, lastDay]) ?? 0
             }
             check.calculatedBalance = try balance(db, accountId: batch.accountId, on: lastDay)
+            check.awaitingBank = try awaitingBank(db, accountId: batch.accountId, through: lastDay)
             check.openUpToLastDay = try upTo(.nieuw)
             check.skippedUpToLastDay = try upTo(.overgeslagen)
         }

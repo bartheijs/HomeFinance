@@ -57,6 +57,10 @@ public struct EntryRow: Identifiable, Equatable, Sendable {
     public internal(set) var isSettlementBooking: Bool = false
     /// De verrekening met spaar waar een verrekeningsboeking bij hoort, of nil.
     public internal(set) var settlementTransferId: Int64? = nil
+    /// Verrekeningsboeking die bij het afvinken al geboekt is, maar nog niet aan een bankregel hangt: "afgevinkt,
+    /// wacht op de bank". Telt mee als verklaard verschil met het banksaldo (`Insight.awaitingBank`). Wordt
+    /// false zodra de import de echte bankregel aanhangt.
+    public var awaitsBank: Bool { isSettlementBooking && bankTransactionId == nil }
 
     /// Jaar waarin de boeking meetelt voor de begroting (uit `period`, anders uit `day`).
     public var budgetYear: Int { Self.parse(period)?.0 ?? day.year }
