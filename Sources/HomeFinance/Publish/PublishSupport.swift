@@ -65,10 +65,16 @@ enum PublishSupport {
         pending?.cancel()
         pending = nil
         let db = model.db, today = model.today
+        QuitCoordinator.log.notice("telefoonoverzicht: berekenen")
         guard let prepared = try? await Task.detached(priority: .userInitiated, operation: { try prepare(db, today: today) }).value,
               prepared.settings.enabled, let folder = prepared.settings.folderURL,
-              !isUpToDate(prepared, in: folder) else { return }
+              !isUpToDate(prepared, in: folder) else {
+            QuitCoordinator.log.notice("telefoonoverzicht: niets te schrijven")
+            return
+        }
+        QuitCoordinator.log.notice("telefoonoverzicht: PDF maken")
         let pdf = try? await PhonePDFRenderer.pdf(html: prepared.html, timeout: 10)
+        QuitCoordinator.log.notice("telefoonoverzicht: PDF \(pdf == nil ? "mislukt" : "klaar", privacy: .public); schrijven")
         let failure: String? = await Task.detached(priority: .userInitiated) {
             do {
                 try write(html: prepared.html, pdf: pdf, to: folder)
@@ -81,6 +87,7 @@ enum PublishSupport {
         if let failure {
             _ = await Task.detached { try? db.write { try PublishSettings.recordFailure($0, message: failure) } }.value
         }
+        QuitCoordinator.log.notice("telefoonoverzicht: \(failure == nil ? "geschreven" : "schrijven mislukt", privacy: .public)")
     }
 
     /// Schrijft de bestanden. Met `force` ook als het automatisch bijwerken uit staat of er niets veranderd is

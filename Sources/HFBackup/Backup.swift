@@ -257,19 +257,30 @@ public enum Backup {
     /// De enige gecontroleerde back-up wordt nooit verwijderd; veiligheidskopieën blijven altijd staan.
     /// Geeft de verwijderde bestanden terug.
     @discardableResult
+    ///
+    /// Opent alleen de back-ups die nodig zijn om te zien of er een gecontroleerde bewaard blijft (meestal alleen
+    /// de nieuwste). Een back-up openen kost in een cloudmap een download als het bestand alleen in de cloud staat;
+    /// alle oude back-ups controleren liet het afsluiten zo tientallen seconden wachten.
     public static func prune(in folder: URL, keep: Int) throws -> [URL] {
-        let regular = listBackups(in: folder).filter { $0.kind == .regular }
+        let urls = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        let regular = urls
+            .filter { $0.pathExtension == fileExtension && $0.lastPathComponent.hasPrefix(regularPrefix) }
+            .filter { kind(of: $0) == .regular }
+            .map { (url: $0, date: fileDate($0)) }
+            .sorted { ($0.date, $0.url.lastPathComponent) > ($1.date, $1.url.lastPathComponent) }
+            .map(\.url)
         let keepCount = max(keep, 1)
         guard regular.count > keepCount else { return [] }
+        let isVerified = { (url: URL) in (try? verify(backupAt: url)) != nil }
         let kept = regular.prefix(keepCount)
         var candidates = Array(regular.dropFirst(keepCount))
-        if !kept.contains(where: \.isVerified), let rescue = candidates.firstIndex(where: \.isVerified) {
+        if !kept.contains(where: isVerified), let rescue = candidates.firstIndex(where: isVerified) {
             candidates.remove(at: rescue)
         }
         var removed: [URL] = []
-        for backup in candidates {
-            try FileManager.default.removeItem(at: backup.url)
-            removed.append(backup.url)
+        for url in candidates {
+            try FileManager.default.removeItem(at: url)
+            removed.append(url)
         }
         return removed
     }

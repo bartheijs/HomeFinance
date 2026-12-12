@@ -292,15 +292,19 @@ final class AppModel {
         }
     }
 
-    /// Voert het afsluitwerk uit: eerst de back-up (buiten de hoofdthread), dan het telefoonoverzicht.
-    /// Hetzelfde werk als vroeger in `applicationWillTerminate`; fouten blijven stil.
+    /// Voert het afsluitwerk uit: de back-up (buiten de hoofdthread) en het telefoonoverzicht tegelijk, zodat een
+    /// trage back-upmap het telefoonoverzicht niet ophoudt. Hetzelfde werk als vroeger in
+    /// `applicationWillTerminate`; fouten blijven stil.
     func runQuitWork(_ work: QuitWork) async {
         let db = db
-        if work.backup {
+        async let backup: Void = {
+            guard work.backup else { return }
             await Task.detached(priority: .userInitiated) { BackupSupport.backupOnQuitIfWanted(db: db) }.value
-        }
+            QuitCoordinator.log.notice("back-up: klaar")
+        }()
         if work.phone {
             await PublishSupport.publishOnQuit(self)
         }
+        await backup
     }
 }

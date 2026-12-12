@@ -21,7 +21,7 @@ iCloud Drive of Google Drive synchroniseert.
 | `Backup.createBackup(from:to:now:) -> BackupInfo` | Schrijft `HomeFinance-yyyyMMdd-HHmmss.sqlite` in de map (maakt de map zo nodig aan), controleert het bestand en legt het moment vast als laatste back-up. Bestaat de naam al, dan komt er `-2`, `-3` achter. |
 | `Backup.verify(backupAt:) -> BackupInfo` | Opent alleen-lezen, draait `PRAGMA integrity_check`, controleert de tabellen en de migraties. Gooit `BackupError` als het geen bruikbare back-up is. |
 | `Backup.listBackups(in:) -> [BackupInfo]` | Alle back-ups in de map, nieuwste eerst, elk gecontroleerd. Een onbruikbaar bestand staat erbij met `problem` gevuld. Bevat ook veiligheidskopieën (`kind == .safety`). |
-| `Backup.prune(in:keep:) -> [URL]` | Bewaart de nieuwste `keep` gewone back-ups (minstens één). Verwijdert nooit de enige gecontroleerde back-up en nooit een veiligheidskopie. Geeft de verwijderde bestanden terug. |
+| `Backup.prune(in:keep:) -> [URL]` | Bewaart de nieuwste `keep` gewone back-ups (minstens één). Verwijdert nooit de enige gecontroleerde back-up en nooit een veiligheidskopie. Geeft de verwijderde bestanden terug. Opent alleen de back-ups die nodig zijn voor die controle (meestal alleen de nieuwste), zodat oude back-ups die alleen in de cloud staan niet gedownload worden. |
 | `Backup.restore(from:into:safetyFolder:now:) -> RestoreResult` | Zie hieronder. |
 | `Backup.isBackupDue(_:now:) -> Bool` | Waar als er rekeningen zijn en de laatste back-up ontbreekt of 7 dagen of langer geleden is. |
 | `Backup.backupUsingSettings(_:now:) -> BackupInfo?` | Back-up in de ingestelde map plus opruimen volgens `keepCount`; `nil` als er geen map is ingesteld. Bedoeld voor "back-up bij afsluiten". |

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import os
 
 /// Wat er bij afsluiten nog moet gebeuren. Leeg: de app sluit direct.
 struct QuitWork: Equatable {
@@ -28,6 +29,8 @@ final class QuitCoordinator {
 
     /// Hierna sluit de app hoe dan ook, ook als het werk nog loopt.
     static let safetyTimeout: Duration = .seconds(30)
+    /// Stappen van het afsluiten in de systeemlog (categorie "afsluiten"), om vastlopers terug te vinden.
+    nonisolated static let log = Logger(subsystem: "nl.homefinance.app", category: "afsluiten")
 
     private var isQuitting = false
     private var didReply = false
@@ -41,6 +44,7 @@ final class QuitCoordinator {
         guard !work.isEmpty else { return .terminateNow }
 
         isQuitting = true
+        Self.log.notice("afsluiten: back-up \(work.backup, privacy: .public), telefoonoverzicht \(work.phone, privacy: .public)")
         showPanel(lines: work.lines)
         Task { @MainActor in
             await model.runQuitWork(work)
@@ -48,6 +52,7 @@ final class QuitCoordinator {
         }
         Task { @MainActor in
             try? await Task.sleep(for: Self.safetyTimeout)
+            if !self.didReply { Self.log.error("afsluiten: veiligheidstime-out bereikt") }
             self.finish()
         }
         return .terminateLater
@@ -56,6 +61,7 @@ final class QuitCoordinator {
     private func finish() {
         guard !didReply else { return }
         didReply = true
+        Self.log.notice("afsluiten: klaar")
         panel?.orderOut(nil)
         NSApp.reply(toApplicationShouldTerminate: true)
     }
@@ -74,7 +80,10 @@ final class QuitCoordinator {
         for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
             panel.standardWindowButton(button)?.isHidden = true
         }
-        panel.contentViewController = NSHostingController(rootView: QuitView(lines: lines))
+        let host = NSHostingController(rootView: QuitView(lines: lines))
+        // De onzichtbare titelbalk geen eigen ruimte laten innemen; anders komt er een lege strook in het venster.
+        host.safeAreaRegions = []
+        panel.contentViewController = host
         panel.center()
         panel.orderFrontRegardless()
         self.panel = panel
@@ -100,7 +109,5 @@ struct QuitView: View {
             .fixedSize()
         }
         .padding(24)
-        // De onzichtbare titelbalk geen eigen ruimte laten innemen; anders komt er een witte strook bovenin.
-        .ignoresSafeArea()
     }
 }
