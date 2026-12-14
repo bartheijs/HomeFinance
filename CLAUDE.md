@@ -30,4 +30,6 @@ swift test --filter HFBudgetTests    # één module
 
 Werk je als bouwsessie naast andere sessies in dezelfde map: gebruik een eigen bouwmap
 (`--scratch-path .build-<naam>`) en bouw alleen je eigen target (`swift build --target <Module>`), zodat je
-geen last hebt van half geschreven code van een ander.
+geen last hebt van half geschreven code van een ander. Zo'n bouwmap is bijna 1 GB: verwijder je eigen
+`.build-<naam>` (ook `.build-ui-<Naam>` van `scripts/build-screen.sh`) zodra je klaar bent. Haal eerst snapshots
+uit `snap/` die je wilt bewaren. Raak `.build` en andermans bouwmappen niet aan.
