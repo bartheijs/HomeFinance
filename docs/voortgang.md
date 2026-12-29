@@ -779,3 +779,12 @@ gebruiker een betaling eind van de maand in de kolom van de volgende maand zette
 volgt de app de datum. Geen instelling "hoort bij de volgende maand". Sluit aan bij keuze A voor kwartaalinkomsten
 (tellen in de maand van ontvangst). Opgenomen in de spec (29 november 2026). In de code was dit al zo: een boeking
 zonder "Hoort bij maand" telt in de maand van haar datum.
+
+## Onderzocht en afgewezen: automatische bankimport (29 december 2026)
+
+Een directe koppeling met ASN kan niet voor particulieren: de PSD2-API's van ASN zijn alleen voor partijen met een
+vergunning. Via een vergunde tussenpartij (Enable Banking, gratis voor persoonlijk gebruik met eigen rekeningen)
+kan het wel. Bij de proef bleek dat via PSD2 alleen **betaalrekeningen** beschikbaar zijn: de spaarrekening niet.
+Die blijft dus een CSV nodig hebben, en dan levert de koppeling niets op (de download bij de bank blijft).
+Besluit gebruiker: niet bouwen; de CSV-import blijft zoals hij is. Andere bevindingen: redirect-URL's moeten https
+zijn, een koppeling is meestal 180 dagen geldig.
