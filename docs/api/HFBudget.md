@@ -163,6 +163,10 @@ overschrijft het, zodat een naamswijziging met een verouderde kopie van de pot n
 het doelveld dan alleen-lezen te tonen. Met een lege lijst verdwijnen de onderdelen, blijft `targetAmount` wat
 het was en is het weer vrij in te vullen.
 
+**Doelbedrag € 0.** `PotService.create`/`update` bewaren een doelbedrag van € 0 (met of zonder datum) zoals het
+is; alleen een negatief doel wordt geweigerd. Leeg (`nil`) blijft leeg. Of € 0 als spaardoel telt, bepaalt
+HFInsight (`PotGoal.counts`).
+
 **Beginsaldo van een spaarrekening met potten.** Een beginboeking van een pot telt mee in het rekeningsaldo.
 Daarom is de regel: `Account.openingBalance` is het NIET toegewezen deel, en beginsaldo bij de bank =
 `accountOpening` + `potTotal` (= `total`). `AccountService.setOpeningFromPots(db, accountId:, totalOpening:)`

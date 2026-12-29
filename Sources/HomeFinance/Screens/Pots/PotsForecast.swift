@@ -96,13 +96,19 @@ enum PotsGoalText {
     /// Eén zin voor in het detail.
     static func sentence(_ goal: PotGoal) -> String {
         switch goal.status {
-        case .bereikt: return "Het doel is gehaald."
+        case .bereikt: return goal.isBackToZero ? "Het potje staat weer op nul; het doel is gehaald." : "Het doel is gehaald."
         case .opKoers:
+            if goal.isBackToZero, let date = goal.targetDate {
+                return "Je ligt op koers: met wat er nu binnenkomt staat het potje op \(date.short(withYear: true)) weer op nul."
+            }
             if goal.isWithinMargin, let projected = goal.projectedOnTargetDate {
                 return "Je ligt op koers: op de doeldatum kom je \((goal.targetAmount - projected).formatted()) tekort, binnen de marge van \(goal.margin.formatted())."
             }
             return "Je ligt op koers: met wat je nu stort haal je het doel op tijd."
         case .tekort:
+            if goal.isBackToZero, let short = goal.shortfallPerMonth, short > .zero, let date = goal.targetDate {
+                return "Er komt \(self.short(short)) per maand te weinig binnen om op \(date.short(withYear: true)) weer op nul te staan."
+            }
             if let short = goal.shortfallPerMonth, short > .zero {
                 return "Je stort \(self.short(short)) per maand te weinig om het doel op tijd te halen."
             }
@@ -160,9 +166,12 @@ struct PotsGoalBlock: View {
                 }
                 row("Je stort nu per maand", goal.currentPerMonth.isZero ? "niets" : goal.currentPerMonth.formatted(),
                     help: "Volgens je vaste overboekingen.")
-                row("Doel gehaald op", reachText,
-                    help: "De eerste dag waarop je het doel haalt als je zo blijft storten.")
-                if goal.targetDate != nil { marginRow }
+                // Bij doel € 0 staat "Weer op nul" al in het blok In de min.
+                if !goal.isBackToZero {
+                    row("Doel gehaald op", reachText,
+                        help: "De eerste dag waarop je het doel haalt als je zo blijft storten.")
+                }
+                if goal.targetDate != nil && !goal.isBackToZero { marginRow }   // marge op € 0 is altijd € 0
             }
             if !goal.parts.isEmpty {
                 Button {
@@ -353,7 +362,7 @@ struct PotsForecastSection: View {
                     .foregroundStyle(Theme.accent.opacity(0.8))
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
             }
-            if let target = forecast.targetAmount, target > .zero {
+            if let target = pot.goal?.targetAmount, !target.isZero {
                 RuleMark(y: .value("Doel", target.doubleValue))
                     .foregroundStyle(Color.secondary.opacity(0.7))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))

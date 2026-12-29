@@ -164,7 +164,7 @@ struct PotsDetailPanel: View {
                         .foregroundStyle(Theme.accent)
                         .lineStyle(StrokeStyle(lineWidth: 1.8))
                 }
-                if let target = pot.targetAmount, target > .zero {
+                if let target = pot.goal?.targetAmount, !target.isZero {
                     RuleMark(y: .value("Doel", target.doubleValue))
                         .foregroundStyle(Theme.info.opacity(0.7))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))

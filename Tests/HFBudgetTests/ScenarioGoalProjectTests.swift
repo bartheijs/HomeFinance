@@ -128,6 +128,15 @@ import Testing
             #expect(try target() == c(65_000))
             pot.targetAmount = nil
             #expect(try PotService.update(db, pot).targetAmount == nil)
+
+            // Doel € 0 met een datum ("weer op nul") blijft bewaard, ook na opnieuw ophalen; leeg blijft nil.
+            pot.targetAmount = .zero; pot.targetDate = d("2028-01-01")
+            try PotService.update(db, pot)
+            let zero = try #require(try Pot.fetchOne(db, key: potId))
+            #expect(zero.targetAmount == .zero && zero.targetDate == d("2028-01-01"))
+            pot.targetAmount = nil; pot.targetDate = nil
+            try PotService.update(db, pot)
+            #expect(try target() == nil)
             #expect(throws: BudgetError.notFound(what: "Potje", id: 999)) { try PotService.setGoalParts(db, potId: 999, []) }
         }
     }

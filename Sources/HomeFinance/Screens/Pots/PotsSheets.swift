@@ -136,7 +136,7 @@ struct PotsEditSheet: View {
                         goalParts
                     } else {
                         MoneyField("Doelbedrag", value: $target)
-                            .help("Het bedrag dat je in dit potje wilt hebben. Laat leeg als het potje geen doel heeft. Een som zoals 40*65 mag ook.")
+                            .help("Het bedrag dat je in dit potje wilt hebben. Laat leeg als het potje geen doel heeft. Staat het potje in de min, vul dan 0 in met een doeldatum om te zien wat er per maand nodig is om op die datum weer op nul te staan. Een som zoals 40*65 mag ook.")
                     }
                     Toggle("Met doeldatum", isOn: $hasTargetDate)
                     if hasTargetDate {
@@ -239,7 +239,7 @@ struct PotsEditSheet: View {
         guard let opening, let accountId else { return }
         let ownerValue = owner.trimmingCharacters(in: .whitespacesAndNewlines)
         let useParts = goalFromParts && !validParts.isEmpty
-        let targetValue = useParts ? partsTotal : (goalFromParts ? nil : target.flatMap { $0 > .zero ? $0 : nil })
+        let targetValue = useParts ? partsTotal : (goalFromParts ? nil : target)
         let partDrafts = validParts
         let targetDay: Day? = (targetValue != nil && hasTargetDate) ? Day(date: targetDate) : nil
         let openingDay = Day(date: openingDate)

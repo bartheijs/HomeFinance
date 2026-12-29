@@ -214,4 +214,79 @@ private let today = Fixture.today   // 15 maart 2027
             #expect(none.targetDate == nil)
         }
     }
+
+    // MARK: Doel € 0: een potje in de min weer op nul
+
+    /// Zet Spaarpot Kind A in de min: 25,00 − 1.325,00 = −1.300,00.
+    private func intoTheRed() throws {
+        try f.db.write { db in
+            var e = Entry(accountId: f.spaar, day: d("2027-02-20"), amount: eur(-1325), label: "Voorgeschoten",
+                          potId: f.potKind)
+            try e.insert(db)
+        }
+    }
+
+    /// Doel € 0 over 13 maanden, met 25,00 per maand: te weinig. Stortmomenten 16-3-2027 en 10-4-2027 … 10-4-2028
+    /// = 14; nodig (0 − −1.300) ÷ 14 = 92,857… → 92,86 per maand, dus 67,86 per maand te weinig.
+    @Test func zeroGoalInTheRedTooLittleIsBehind() throws {
+        try intoTheRed()
+        _ = try kinderspaar()
+        try setGoal(f.potKind, 0, "2028-04-15")
+        let g = try #require(try goal(f.potKind))
+        #expect(g.targetAmount == .zero)
+        #expect(g.isBackToZero)
+        #expect(g.balance == eur(-1300))
+        #expect(g.remaining == eur(1300))
+        #expect(g.monthsLeft == 14)
+        #expect(g.requiredPerMonth == eur(92, 86))
+        #expect(g.currentPerMonth == eur(25))
+        #expect(g.shortfallPerMonth == eur(67, 86))
+        #expect(g.projectedOnTargetDate == eur(-950))
+        #expect(g.margin == .zero)
+        #expect(g.status == .tekort)
+        // De Aandacht-melding geldt ook voor dit doel.
+        let dashboard = try f.db.read { try Insight.dashboard($0, today: today) }
+        #expect(dashboard.attention.contains { if case .potGoalsBehind(let names) = $0 { return names.contains("Spaarpot Kind A") }; return false })
+    }
+
+    /// Met 100,00 per maand: nog geen echte bijschrijving van dat bedrag, dus de 25e (25-3-2027 … 25-3-2028 = 13
+    /// stortmomenten). Nodig 1.300 ÷ 13 = 100,00 per maand; op de doeldatum staat het potje precies op nul: op koers.
+    @Test func zeroGoalInTheRedEnoughIsOnTrack() throws {
+        try intoTheRed()
+        let dist = try kinderspaar()
+        try f.db.write { try $0.execute(sql: "UPDATE distributionLine SET amount = ? WHERE distributionId = ?",
+                                        arguments: [eur(100), dist]) }
+        try setGoal(f.potKind, 0, "2028-04-15")
+        let g = try #require(try goal(f.potKind))
+        #expect(g.monthsLeft == 13)
+        #expect(g.requiredPerMonth == eur(100))
+        #expect(g.currentPerMonth == eur(100))
+        #expect(g.shortfallPerMonth == .zero)
+        #expect(g.projectedOnTargetDate == .zero)
+        #expect(g.status == .opKoers)
+        #expect(!g.isWithinMargin)
+        #expect(g.projectedReachDate == d("2028-03-25"))
+        let dashboard = try f.db.read { try Insight.dashboard($0, today: today) }
+        #expect(!dashboard.attention.contains { if case .potGoalsBehind = $0 { return true }; return false })
+    }
+
+    /// Wanneer telt € 0 als doel? Met een datum, of als het potje in de min staat; anders niet. Leeg nooit.
+    @Test func whenZeroCountsAsGoal() throws {
+        try setGoal(f.potKind, 0, nil)                      // saldo 25,00, zonder datum: geen doel
+        #expect(try goal(f.potKind) == nil)
+        try setGoal(f.potKind, 0, "2027-12-31")             // saldo 25,00, met datum: al bereikt
+        #expect(try goal(f.potKind)?.status == .bereikt)
+        try intoTheRed()
+        try setGoal(f.potKind, 0, nil)                      // in de min, zonder datum: doel zonder datum
+        let g = try #require(try goal(f.potKind))
+        #expect(g.status == .zonderDatum)
+        #expect(g.remaining == eur(1300))
+        try setGoal(f.potKind, nil, nil)
+        #expect(try goal(f.potKind) == nil)
+        #expect(!PotGoal.counts(targetAmount: nil, targetDate: d("2028-01-01"), balance: eur(-1)))
+        #expect(!PotGoal.counts(targetAmount: .zero, targetDate: nil, balance: .zero))
+        #expect(PotGoal.counts(targetAmount: .zero, targetDate: nil, balance: eur(-1)))
+        #expect(PotGoal.counts(targetAmount: .zero, targetDate: d("2028-01-01"), balance: eur(5)))
+        #expect(PotGoal.counts(targetAmount: eur(1), targetDate: nil, balance: eur(5)))
+    }
 }

@@ -263,6 +263,11 @@ meetelt (knop Boeken).
   doel, dan is het "op koers (binnen de marge)" en komt er geen melding bij Aandacht. De marge is een percentage
   van het doel, standaard 0,5 %, te kiezen bij het spaardoel (0 / 0,5 / 1 / 2 %) en geldt voor alle potjes
   (`GoalMargin`, tabel `setting`). Alleen de status verandert.
+  **Doel € 0** (29 december): voor een potje in de min ("weer op nul"). Een doelbedrag van € 0 is een spaardoel
+  als er een doeldatum bij staat of als het potje in de min staat; zonder datum en met een saldo van € 0 of meer
+  is het al gehaald en telt het niet als doel. Een leeg doelbedrag is nooit een doel. Er wordt gerekend zoals bij
+  elk doel: nodig per maand om op de doeldatum weer op nul te staan, wat er via Automatisch sparen binnenkomt,
+  op koers of niet, en de melding bij Aandacht. De marge is bij € 0 altijd € 0 (`PotGoal.counts`).
 - **Vooruitblik**: het verwachte saldo van een potje in de tijd = het echte saldo + de terugkerende stortingen
   uit Automatisch sparen + de losse verwachtingen (`ForecastItem`) + eventueel de gemiddelde eerdere uitgaven
   (hieronder). De storting van de lopende maand telt alleen mee als hij nog niet binnen is. Een losse

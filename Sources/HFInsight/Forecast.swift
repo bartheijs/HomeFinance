@@ -133,6 +133,16 @@ public struct PotGoal: Equatable, Sendable {
     public var isWithinMargin: Bool {
         status == .opKoers && (projectedOnTargetDate ?? balance) < targetAmount
     }
+    /// Het doel is € 0: de pot staat in de min en moet weer op nul komen.
+    public var isBackToZero: Bool { targetAmount.isZero }
+
+    /// Telt een ingevuld doelbedrag als spaardoel? Een bedrag boven nul altijd. Een doel van € 0 alleen als er een
+    /// doeldatum bij staat of als de pot in de min staat ("weer op nul"); zonder datum en met een saldo van € 0 of
+    /// meer is € 0 al gehaald en geen doel. Leeg (nil) is nooit een doel.
+    public static func counts(targetAmount: Money?, targetDate: Day?, balance: Money) -> Bool {
+        guard let target = targetAmount, !target.isNegative else { return false }
+        return target > .zero || targetDate != nil || balance.isNegative
+    }
 }
 
 /// Eén onderdeel van een spaardoel: aantal × bedrag per stuk.
@@ -328,9 +338,10 @@ struct ForecastContext {
         return PotRecovery(shortfall: -balance, perMonth: perMonth, recoveryDate: date, status: status)
     }
 
-    /// Het spaardoel van een pot, of nil zonder doelbedrag.
+    /// Het spaardoel van een pot, of nil zonder doel (zie `PotGoal.counts`).
     func goal(pot: Pot, balance: Money) -> PotGoal? {
-        guard let target = pot.targetAmount, target > .zero, let potId = pot.id else { return nil }
+        guard PotGoal.counts(targetAmount: pot.targetAmount, targetDate: pot.targetDate, balance: balance),
+              let target = pot.targetAmount, let potId = pot.id else { return nil }
         let remaining = max(.zero, target - balance)
         let current = (lines[potId] ?? []).map(\.amount).sum()
         let reached = balance >= target

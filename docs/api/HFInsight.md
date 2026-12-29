@@ -440,11 +440,16 @@ if forecast.lowestPoint.balance < .zero { /* de pot komt onder nul op forecast.l
 
 ## Spaardoel per pot
 
-Een pot met `Pot.targetAmount` (en optioneel `Pot.targetDate`) heeft een spaardoel.
+Een pot met `Pot.targetAmount` (en optioneel `Pot.targetDate`) heeft een spaardoel. Een doel van € 0 ("weer op
+nul", voor een pot in de min) telt alleen als er een doeldatum bij staat of als het saldo negatief is; zonder
+datum en met een saldo ≥ € 0 is er geen doel. De regel staat in
+`PotGoal.counts(targetAmount:targetDate:balance:) -> Bool`; `PotGoal.isBackToZero` is waar bij doel € 0. Met doel
+€ 0 rekent alles zoals bij elk ander doel (`remaining` = −saldo); de marge is € 0. `PotSummary.progress` en
+`remainingToTarget` blijven nil bij doel € 0 (geen percentage van nul).
 
 | Functie | Geeft |
 |---|---|
-| `potGoal(db, potId:today:)` | `PotGoal?` (nil zonder doelbedrag) |
+| `potGoal(db, potId:today:)` | `PotGoal?` (nil zonder doel, zie `PotGoal.counts`) |
 | `PotSummary.goal`, `PotSummary.targetDate` | hetzelfde `PotGoal` per pot in `potOverview`, zonder extra aanroepen |
 | `PotForecast.targetAmount`, `PotForecast.targetDate` | het doel, om als lijn in de grafiek te tekenen |
 
@@ -536,7 +541,7 @@ print(balance.plan.surplus, balance.hasScenario ? balance.scenario.surplus : nil
   `Insight.reconciliationMaxAgeDays` = 35 dagen, of nooit afgestemd sinds de begindatum),
   `openSettlement(tagId:tagName:amount:count:)` per tag waarvoor nog iets terug te storten is;
   en sinds de UX-feedback (herstelronde 1): `fixedItemsLate(labels:)` (vaste posten later dan normaal),
-  `potGoalsBehind(names:)` (spaardoel `tekort` of `verlopen`), `bufferNotReached(shortfall:)` (nog te besteden
+  `potGoalsBehind(names:)` (spaardoel `tekort` of `verlopen`, ook doel € 0), `bufferNotReached(shortfall:)` (nog te besteden
   negatief), `importBalanceDiffers(accountId:accountName:bank:app:day:awaitingBank:)` (eindsaldo laatste bankbestand ≠ saldo
   volgens de app op die dag; alleen als er op die rekening niets meer wacht; afgevinkte verrekeningen zonder
   bankregel (`awaitingBank`) tellen als verklaard: is het verschil daarmee nul, dan geen melding, anders noemt de
